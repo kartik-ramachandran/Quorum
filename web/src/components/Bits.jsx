@@ -2,21 +2,9 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { provider, shortName } from '../turnState.js';
 
-// The mark: council seats around a table.
-export function Seats({ size = 28, active = -1 }) {
-  const seats = [0, 1, 2, 3, 4].map((i) => {
-    const a = (-90 + i * 72) * (Math.PI / 180);
-    return [32 + 19 * Math.cos(a), 32 + 19 * Math.sin(a)];
-  });
-  return (
-    <svg className="seats" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <circle cx="32" cy="32" r="27" className="seats-ring" />
-      {seats.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r="5.2" className={`seat${i === active ? ' on' : ''}`} />
-      ))}
-      <circle cx="32" cy="32" r="7.5" className="seat-chair" />
-    </svg>
-  );
+// The mark: a Q drawn as an orbit. The ring is the team, the core the orchestrator, the tail the answer.
+export function Logo({ size = 28, className = '' }) {
+  return <img className={`logo ${className}`} src="/logo.svg" width={size} height={size} alt="" aria-hidden="true" />;
 }
 
 const HUES = { anthropic: 24, openai: 160, google: 215, 'x-ai': 280, 'meta-llama': 200, mistralai: 12, deepseek: 230, moonshotai: 320, qwen: 260 };

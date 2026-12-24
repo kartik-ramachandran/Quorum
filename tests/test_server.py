@@ -185,3 +185,12 @@ def test_turns_cut_off_by_a_restart_are_marked_interrupted(tmp_path):
         with client.stream("GET", f"/api/turns/{turn['id']}/events") as r:
             events = read_events(r)
         assert [k for k, _ in events] == ["snapshot", "end"]
+
+
+def test_on_this_computer_no_key_is_needed_but_other_sites_still_cant_use_it(tmp_path):
+    app = create_app(tmp_path, provider=Demo(), allowed_hosts={"testserver"}, require_key=False)
+    with TestClient(app) as client:
+        assert client.get("/api/conversations").status_code == 200                       # no key, no unlock
+        assert client.post("/api/conversations", headers=H).status_code == 200
+        assert client.post("/api/conversations").status_code == 403                      # a cross-site write still can't
+        assert client.get("/api/conversations", headers={"Host": "evil.example"}).status_code == 421   # nor DNS rebinding

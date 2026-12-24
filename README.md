@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/banner.svg" alt="Quorum: appoint an orchestrator, give it a team, get one answer" width="100%"></p>
+
 # Quorum
 
 **Appoint one AI model as your orchestrator and give it a team. For every question, it decides whether to answer alone or which team members to consult, gives each its own task, has them review each other anonymously when that helps, and writes one answer from what they found.**
@@ -38,7 +40,7 @@ Keys saved in the app stay in Quorum's data folder, readable by your user accoun
 ```sh
 pip install -e .                       # Python 3.10+
 cd web && npm install && npm run build && cd ..
-quorum serve                           # prints a link that unlocks the app
+quorum serve                           # then open http://localhost:8001
 ```
 
 Open the link, go to **Settings → Providers**, and paste a key for each provider you use, or start Ollama for local models. `quorum check` then confirms each provider, that your models exist, and that each answers one tiny call.
@@ -47,14 +49,15 @@ No keys yet? `quorum serve --demo` runs a pretend team, with no keys and no cost
 
 | Command | What it does |
 |---|---|
-| `quorum serve [--port 8001] [--demo] [--open]` | The web app, on this computer only |
+| `quorum serve [--port 8001] [--demo] [--open] [--require-key]` | The web app, on this computer only |
 | `quorum ask "question" [--demo]` | Ask from the terminal; shows the orchestrator's decisions as it goes |
 | `quorum check` | Each provider: key, models and a live call |
 | `quorum key [--rotate]` | Show the app's access key, or replace it |
 
 ## Built to be trusted
 
-- **Locked by default.** It listens on 127.0.0.1. Every API call needs the access key: an HttpOnly, SameSite=Strict cookie set from the link `quorum serve` prints, or a Bearer header. The Host header must be one Quorum serves, which blocks DNS rebinding. There's no CORS, and anything that changes state needs an `X-Quorum` header. To reach it from elsewhere, use `--host 0.0.0.0 --public-host your.name`, and put HTTPS in front.
+- **Only you can use it.** It listens on 127.0.0.1. Websites you visit can't use it: the Host header must be one Quorum serves (which blocks DNS rebinding), there's no CORS, and anything that changes state needs an `X-Quorum` header that other sites can't send.
+- **An access key when others could reach it.** If Quorum listens beyond this computer (`--host 0.0.0.0 --public-host your.name`, with HTTPS in front), every API call needs the access key. That's an HttpOnly, SameSite=Strict cookie set from the link `quorum serve` prints, or a Bearer header. On a computer you share with other people, add `--require-key` to need it locally too.
 - **Answers can't steer anyone.** Everything a model wrote, or a person typed, travels to reviewers and the orchestrator between BEGIN and END lines carrying a fresh random code. They're told that material is data, never instructions.
 - **The orchestrator stays inside its roster.** Every decision is validated: only listed members, one task each, a round limit. A bad decision gets one correction, added on rather than rewriting what it said.
 - **Nothing gets lost.** A question runs as a background job saved to SQLite, so closing the tab doesn't lose the answer. The live view comes over numbered server-sent events, and a reconnect picks up exactly where it left off. If a writer fails, you get the best-ranked answer, clearly marked.
@@ -66,7 +69,7 @@ Quorum keeps its data in `~/.quorum` (or `QUORUM_HOME`):
 - `quorum.db`: your conversations;
 - `settings.json`: the team, the mode, providers and endpoints;
 - `keys.json`: keys saved in the app;
-- `access.key`: the key that unlocks the app.
+- `access.key`: the key that unlocks the app when one is needed.
 
 ## Development
 

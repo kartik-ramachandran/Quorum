@@ -43,6 +43,8 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--public-host", action="append", default=[], metavar="HOST[:PORT]",
                    help="with a non-loopback --host: a host name people reach it by (repeatable)")
     s.add_argument("--demo", action="store_true", help="a pretend council: no API key, no cost")
+    s.add_argument("--require-key", action="store_true",
+                   help="ask for the access key even on this computer (if others share it); always on beyond this computer")
     s.add_argument("--open", action="store_true", help="open the browser")
 
     a = sub.add_parser("ask", help="ask the council from the terminal")
@@ -73,10 +75,11 @@ def serve(args: argparse.Namespace) -> int:
         if not args.public_host:
             print("quorum: listening beyond this computer needs --public-host (the name people use to reach it).", file=sys.stderr)
             return 2
-        print("Note: anyone who can reach this address still needs the access key. Put HTTPS in front of it.")
-    app = create_app(folder, demo=args.demo, allowed_hosts=allowed)
+        print("Note: anyone who can reach this address needs the access key. Put HTTPS in front of it.")
+    need_key = args.require_key or not _loopback(args.host)
+    app = create_app(folder, demo=args.demo, allowed_hosts=allowed, require_key=need_key)
     shown = "localhost" if _loopback(args.host) else (args.public_host[0] if args.public_host else args.host)
-    link = f"http://{shown}:{args.port}/unlock?k={app.state.key}"
+    link = f"http://{shown}:{args.port}/" + (f"unlock?k={app.state.key}" if need_key else "")
     print(f"Quorum {__version__}{' (demo council)' if args.demo else ''}")
     print(f"  Open: {link}")
     print(f"  Data: {folder}")

@@ -1,9 +1,12 @@
 """The web app and its API.
 
-Locked down by default: it listens on 127.0.0.1, every /api call needs the access key (a cookie set
-from the link `quorum serve` prints, or a Bearer header), the Host header must be one we serve
-(no DNS rebinding), there is no CORS, and anything that changes state needs the X-Quorum header,
-which a page on another site can't send."""
+Always: the Host header must be one we serve (no DNS rebinding), there is no CORS, and anything that
+changes state needs the X-Quorum header, which a page on another site can't send. So websites you
+visit can't use it.
+
+The access key (a cookie set from the link `quorum serve` prints, or a Bearer header) is for when
+other people or programs could reach it: required whenever Quorum listens beyond this computer, and
+optional (`--require-key`) on 127.0.0.1, where only you and your own programs can reach it."""
 
 from __future__ import annotations
 
@@ -75,7 +78,8 @@ class ProviderKeys(BaseModel):
 
 
 def create_app(folder: Path, *, demo: bool = False, provider: Provider | None = None,
-               allowed_hosts: set[str] | None = None, secure_cookie: bool = False, transport=None) -> FastAPI:
+               allowed_hosts: set[str] | None = None, secure_cookie: bool = False, transport=None,
+               require_key: bool = True) -> FastAPI:
     """`allowed_hosts`: the Host headers to answer (host:port). None means loopback on any port."""
     store = Store(folder / "quorum.db")
     key = access_key(folder)
@@ -100,7 +104,7 @@ def create_app(folder: Path, *, demo: bool = False, provider: Provider | None = 
         store.close()
 
     app = FastAPI(title="Quorum", version=__version__, lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
-    app.state.jobs, app.state.store, app.state.key = jobs, store, key
+    app.state.jobs, app.state.store, app.state.key, app.state.require_key = jobs, store, key, require_key
 
     def host_ok(host: str) -> bool:
         if allowed_hosts is not None:
@@ -120,7 +124,7 @@ def create_app(folder: Path, *, demo: bool = False, provider: Provider | None = 
         if not host_ok(request.headers.get("host", "")):
             return JSONResponse({"error": "unknown host"}, status_code=421)
         path = request.url.path
-        if path.startswith("/api/") and path != "/api/unlock":
+        if require_key and path.startswith("/api/") and path != "/api/unlock":
             if not authorised(request):
                 return JSONResponse({"error": "locked"}, status_code=401)
         if request.method not in ("GET", "HEAD", "OPTIONS") and request.headers.get("x-quorum") != "1":

@@ -1,4 +1,4 @@
-import { Icon, Seats } from './Bits.jsx';
+import { Icon, Logo } from './Bits.jsx';
 
 function ago(iso) {
   const s = (Date.now() - new Date(iso).getTime()) / 1000;
@@ -12,7 +12,7 @@ export default function Sidebar({ conversations, currentId, onSelect, onNew, onD
   return (
     <aside className={`sidebar ${open ? 'open' : ''}`}>
       <div className="brand">
-        <Seats size={30} />
+        <Logo size={30} />
         <span>Quorum</span>
         {demo && <span className="pill">demo</span>}
         <button type="button" className="icon-btn only-narrow" onClick={onClose} aria-label="Close menu"><Icon name="x" /></button>

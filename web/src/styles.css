@@ -77,13 +77,10 @@ code, .mono { font-family: var(--mono); font-size: .88em; }
 .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: hsl(var(--h) 62% 52%); box-shadow: 0 0 0 3px hsl(var(--h) 62% 52% / .16); }
 
 /* the mark */
-.seats-ring { fill: none; stroke: var(--line-2); stroke-width: 2; }
-.seat { fill: var(--gold); }
-.seat-chair { fill: var(--violet); }
-.hero .seat { animation: seat 3s ease-in-out infinite; }
-.hero .seat:nth-of-type(2) { animation-delay: .2s; } .hero .seat:nth-of-type(3) { animation-delay: .4s; }
-.hero .seat:nth-of-type(4) { animation-delay: .6s; } .hero .seat:nth-of-type(5) { animation-delay: .8s; } .hero .seat:nth-of-type(6) { animation-delay: 1s; }
-@keyframes seat { 50% { opacity: .35; } }
+.logo { display: block; border-radius: 24%; flex: none; }
+.brand .logo { box-shadow: 0 4px 14px -6px rgba(91, 75, 219, .55); }
+.hero-logo { border-radius: 26%; box-shadow: 0 24px 60px -24px rgba(91, 75, 219, .7), 0 0 0 1px rgba(255, 255, 255, .06); animation: float 6s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-6px); } }
 .boot { height: 100%; display: grid; place-items: center; }
 
 /* hero */

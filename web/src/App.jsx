@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, listen } from './api.js';
 import { applyEvent, emptyTurn } from './turnState.js';
-import { Icon, ModelName, Seats } from './components/Bits.jsx';
+import { Icon, ModelName, Logo } from './components/Bits.jsx';
 import Composer from './components/Composer.jsx';
 import Lock from './components/Lock.jsx';
 import Settings from './components/Settings.jsx';
@@ -110,7 +110,7 @@ export default function App() {
     refreshList();
   };
 
-  if (me === undefined) return <div className="boot"><Seats size={48} /></div>;
+  if (me === undefined) return <div className="boot"><Logo size={48} /></div>;
   if (me === null) return <Lock onUnlocked={boot} />;
   if (me.error) return <div className="boot"><p className="notice bad">{me.error}</p></div>;
 
@@ -132,7 +132,7 @@ export default function App() {
         <div className="scroll">
           {turns.length === 0 ? (
             <section className="hero">
-              <Seats size={88} />
+              <Logo size={120} className="hero-logo" />
               <h2>Ask the council.</h2>
               <p className="muted">
                 {settings && settings.mode === 'orchestrated'

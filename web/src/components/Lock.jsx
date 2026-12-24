@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api } from '../api.js';
-import { Icon, Seats } from './Bits.jsx';
+import { Icon, Logo } from './Bits.jsx';
 
 export default function Lock({ onUnlocked }) {
   const [key, setKey] = useState('');
@@ -18,7 +18,7 @@ export default function Lock({ onUnlocked }) {
   return (
     <main className="lock">
       <form className="lock-card" onSubmit={submit}>
-        <Seats size={56} />
+        <Logo size={56} />
         <h1>Quorum is locked</h1>
         <p className="muted">Open the link that <code>quorum serve</code> printed, or paste the access key (run <code>quorum key</code> to see it).</p>
         <input type="password" value={key} onChange={(e) => setKey(e.target.value)} placeholder="Access key" autoFocus aria-label="Access key" />
