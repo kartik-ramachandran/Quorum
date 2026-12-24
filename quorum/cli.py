@@ -10,8 +10,9 @@ import webbrowser
 from pathlib import Path
 
 from . import __version__
-from .config import api_key, home, load_settings
-from .providers import Demo, OpenRouter, ProviderError
+from .config import Keys, home, load_settings
+from .providers import Demo, ProviderError
+from .router import Router, split
 
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}
 
@@ -48,7 +49,7 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("question")
     a.add_argument("--demo", action="store_true")
 
-    sub.add_parser("check", help="check the OpenRouter key and that every configured model exists")
+    sub.add_parser("check", help="check each provider in the council: its key, its models, and one tiny live call")
 
     k = sub.add_parser("key", help="print the access key (or make a new one)")
     k.add_argument("--rotate", action="store_true", help="replace it: everyone has to unlock again")
@@ -73,9 +74,6 @@ def serve(args: argparse.Namespace) -> int:
             print("quorum: listening beyond this computer needs --public-host (the name people use to reach it).", file=sys.stderr)
             return 2
         print("Note: anyone who can reach this address still needs the access key. Put HTTPS in front of it.")
-    if not args.demo and not api_key(folder):
-        print("quorum: no OpenRouter key. Set OPENROUTER_API_KEY or put it in a .env file, or use --demo.", file=sys.stderr)
-        return 2
     app = create_app(folder, demo=args.demo, allowed_hosts=allowed)
     shown = "localhost" if _loopback(args.host) else (args.public_host[0] if args.public_host else args.host)
     link = f"http://{shown}:{args.port}/unlock?k={app.state.key}"
@@ -93,20 +91,23 @@ def ask(args: argparse.Namespace) -> int:
 
     folder = home()
     settings = load_settings(folder)
-    if args.demo:
-        provider = Demo()
-    else:
-        secret = api_key(folder)
-        if not secret:
-            print("quorum: no OpenRouter key (OPENROUTER_API_KEY), or use --demo.", file=sys.stderr)
-            return 2
-        provider = OpenRouter(secret)
+    provider = Demo() if args.demo else Router(Keys(folder), lambda: settings)
 
     def emit(kind: str, data: dict) -> None:
         if kind == "answer":
             print(f"  {'✓' if data['ok'] else '✗'} {data['model']}" + ("" if data["ok"] else f"  ({data['error']})"))
         elif kind == "stage":
-            print({"answers": "Asking the council…", "reviews": "Reviewing each other…", "verdict": "The chairman is writing…"}[data["stage"]])
+            print({"plan": f"Round {data.get('round')}: the orchestrator is deciding…", "answers": "Asking…",
+                   "reviews": "Reviewing each other…", "verdict": "Writing the answer…"}.get(data["stage"], data["stage"]))
+        elif kind == "plan":
+            if data["action"] == "consult":
+                print(f"  → consult {', '.join(t['member'].split('/')[-1] for t in data['tasks'])}"
+                      f"{' with peer review' if data.get('review') else ''}: {data.get('reason', '')}")
+                for t in data["tasks"]:
+                    if t.get("task"):
+                        print(f"     {t['member'].split('/')[-1]}: {t['task']}")
+            else:
+                print(f"  → answer now: {data.get('reason', '')}")
         elif kind == "review":
             ranked = " > ".join(m.split("/")[-1] for m in data.get("ranking_models") or []) or "(unreadable)"
             print(f"  {data['reviewer'].split('/')[-1]} ranks: {ranked}")
@@ -131,35 +132,38 @@ def ask(args: argparse.Namespace) -> int:
 
 def check(args: argparse.Namespace) -> int:
     folder = home()
-    secret = api_key(folder)
-    if not secret:
-        print("✗ No OpenRouter key: set OPENROUTER_API_KEY or put it in a .env file.")
-        return 1
     settings = load_settings(folder)
+    router = Router(Keys(folder), lambda: settings)
+    wanted = list(dict.fromkeys([*settings.council, settings.chairman, *([settings.title_model] if settings.title_model else [])]))
 
     async def go() -> int:
-        provider = OpenRouter(secret)
         try:
-            try:
-                known = set(await provider.models())
-            except Exception as exc:  # noqa: BLE001
-                print(f"✗ Couldn't list OpenRouter models: {type(exc).__name__}")
-                return 1
-            wanted = list(dict.fromkeys([*settings.council, settings.chairman, *([settings.title_model] if settings.title_model else [])]))
-            bad = [m for m in wanted if m not in known]
+            bad = 0
+            for p in await router.status():
+                print(f"{'✓' if p['ready'] else '·'} {p['name']}: {p['note']}")
+            unknown = settings.unknown_providers()
+            for m in unknown:
+                print(f"✗ {m}: no provider called {split(m)[0]!r}")
+            known = set(await router.models())
+            print()
             for m in wanted:
-                print(f"{'✗' if m in bad else '✓'} {m}" + ("  (not offered by OpenRouter)" if m in bad else ""))
-            if bad:
-                return 1
-            try:
-                reply = await provider.complete(settings.chairman, [{"role": "user", "content": "Reply with: OK"}], purpose="check", timeout=60)
-                print(f"✓ The key works ({settings.chairman} answered in {reply.seconds}s)")
-            except ProviderError as exc:
-                print(f"✗ {exc}")
-                return 1
-            return 0
+                if m in unknown:
+                    continue
+                listed = m in known or not any(k.startswith(split(m)[0] + "/") for k in known)
+                print(f"{'✓' if m in known else '?' if listed else '✗'} {m}" + ("" if m in known else "  (not in the provider's model list)" if not listed else "  (couldn't list this provider's models)"))
+                bad += 0 if listed else 1
+            print()
+            for provider in dict.fromkeys(split(m)[0] for m in wanted if m not in unknown):
+                model = next(m for m in wanted if split(m)[0] == provider)
+                try:
+                    reply = await router.complete(model, [{"role": "user", "content": "Reply with: OK"}], purpose="check", timeout=60)
+                    print(f"✓ {model} answered in {reply.seconds}s")
+                except ProviderError as exc:
+                    print(f"✗ {exc}")
+                    bad += 1
+            return 1 if bad or unknown else 0
         finally:
-            await provider.aclose()
+            await router.aclose()
 
     return asyncio.run(go())
 

@@ -1,60 +1,82 @@
 # Quorum
 
-**Ask a council of AI models. They answer on their own, review each other's answers without knowing whose they are, and a chairman writes one answer from the best of them.**
+**Appoint one AI model as your orchestrator and give it a team. For every question, it decides whether to answer alone or which team members to consult, gives each its own task, has them review each other anonymously when that helps, and writes one answer from what they found.**
 
-<p align="center"><img src="docs/verdict.png" alt="Quorum: the council's answer, with standings from the peer review" width="100%"></p>
+<p align="center"><img src="docs/verdict.png" alt="Quorum: the orchestrator's plan for a question, round by round, then the answer and the peer-review standings" width="100%"></p>
 
 ## How a question is answered
 
-1. **Answers.** Every member of the council gets the whole conversation and answers independently. Each answer shows up the moment its model finishes.
-2. **Peer review.** Every member reviews the *other* members' answers. It never sees its own answer. It sees them in a shuffled order under fresh letters, so it can't tell whose is whose. It writes a short critique of each, then ranks them in a small JSON line.
-3. **Verdict.** The chairman reads every answer under its real name and every review with its letter key ("in this review, A = grok-4.7…"), plus the standings, and writes the answer you get. If the chairman fails, you still get the answer the reviews ranked highest, clearly marked.
+**Orchestrated (the default).** Your orchestrator (Claude Opus 5.5 unless you pick another) gets the question and your team's roster: each model, whether it runs in the cloud or on this computer, its price, and a note you can write about what it's good for. Each round, it decides:
 
-Everything stays inspectable. "How the council got here" opens every answer (and its reasoning, when a model gives one), and every review with its letter key, its critique and how its ranking was read.
+- **Answer now**, when the question is simple. That costs two calls.
+- **Or consult**: which members to ask, what to ask each ("check the numbers", "argue the other side", "draft it privately"), and whether their answers get an anonymous **peer review**.
 
-<p align="center"><img src="docs/review.png" alt="The deliberation: answers in tabs, and each peer review with the letters it saw, its critique and its ranking" width="100%"></p>
+It reads what the members said and decides again, for up to three rounds by default. Then it writes the answer. Every decision is shown with its reason, and it can only consult members on your roster. If its decision can't be read, it gets one correction. After that, Quorum consults the whole team, so you always get an answer.
+
+**Everyone answers.** The classic council: every member answers, every member reviews the others, and a chairman writes the verdict. Switch modes in **Settings**.
+
+**Peer review, in either mode.** A reviewer never sees its own answer. It sees the others in a shuffled order under fresh letters, critiques each, and ranks them in a small JSON line. A ranking counts only if it names every answer exactly once. Scores use normalised Borda: first place is 1.0, last is 0.0.
+
+<p align="center"><img src="docs/review.png" alt="What the team said: each member's answer with the task it was given, and each peer review with the letters it saw" width="100%"></p>
+
+## Providers: no middleman
+
+Every member is `provider/model`, and Quorum's router sends each call straight to that provider with your own key:
+
+| Prefix | Goes to | Key |
+|---|---|---|
+| `anthropic/claude-opus-5-5` | Anthropic, through the official SDK (adaptive thinking, with a summary of the reasoning kept, and server-side refusal fallback on current models) | `ANTHROPIC_API_KEY`, `ant auth login`, or saved in Settings |
+| `openai/gpt-6.2-sol` | OpenAI | `OPENAI_API_KEY` or saved in Settings |
+| `google/gemini-4-neon` | Google's Gemini API | `GEMINI_API_KEY` or saved in Settings |
+| `ollama/deepseek-r1:14b` | Ollama on this computer: DeepSeek, Qwen, Llama, Mistral… Free and private | none |
+| `<name>/<model>` | any OpenAI-compatible server you add in Settings (LM Studio, vLLM, llama.cpp…) | optional, from an environment variable |
+
+Keys saved in the app stay in Quorum's data folder, readable by your user account only. The app never sends them back to the browser. It only knows whether each provider is ready.
 
 ## Quick start
 
 ```sh
 pip install -e .                       # Python 3.10+
 cd web && npm install && npm run build && cd ..
-export OPENROUTER_API_KEY=sk-or-...    # or put it in a .env file
 quorum serve                           # prints a link that unlocks the app
 ```
 
-No key yet? `quorum serve --demo` runs a pretend council, with no key and no cost, so you can try everything.
+Open the link, go to **Settings → Providers**, and paste a key for each provider you use, or start Ollama for local models. `quorum check` then confirms each provider, that your models exist, and that each answers one tiny call.
+
+No keys yet? `quorum serve --demo` runs a pretend team, with no keys and no cost, so you can try everything.
 
 | Command | What it does |
 |---|---|
 | `quorum serve [--port 8001] [--demo] [--open]` | The web app, on this computer only |
-| `quorum ask "question" [--demo]` | Ask the council from the terminal |
-| `quorum check` | Check the OpenRouter key, and that every configured model exists |
-| `quorum key [--rotate]` | Show the access key, or replace it |
-
-Models come through [OpenRouter](https://openrouter.ai), so a council can mix providers. The default council is Claude Opus 5.6, GPT-6.2 Sol, Gemini 4 Neon and Grok 4.7, with Claude Opus 5.6 as chairman. Change it in **Council settings**: up to eight members, any chairman, peer review on or off, how many earlier turns to remember, and a time limit per model. Settings shows what each question will cost in calls.
+| `quorum ask "question" [--demo]` | Ask from the terminal; shows the orchestrator's decisions as it goes |
+| `quorum check` | Each provider: key, models and a live call |
+| `quorum key [--rotate]` | Show the app's access key, or replace it |
 
 ## Built to be trusted
 
-- **Locked by default.** It listens on 127.0.0.1. Every API call needs the access key: an HttpOnly, SameSite=Strict cookie set from the link `quorum serve` prints, or a Bearer header. The Host header must be one Quorum serves, which blocks DNS rebinding. There's no CORS, and anything that changes state needs an `X-Quorum` header, which a page on another site can't send. To reach it from elsewhere, use `--host 0.0.0.0 --public-host your.name`, and put HTTPS in front.
-- **Answers can't steer the review.** Everything a model wrote, or a person typed, travels to reviewers and the chairman between BEGIN and END lines carrying a fresh random code. They're told that material is data, never instructions. Nothing inside can close the fence early.
-- **Rankings are read strictly.** A ranking counts only if it names every answer the reviewer saw exactly once. Otherwise it's shown as unreadable and left out of the scores, never guessed from the critique text. Scores use normalised Borda: first place is 1.0, last is 0.0.
-- **Nothing gets lost.** A question runs as a background job, so closing the tab or losing the connection doesn't lose the answer. Progress is saved to SQLite as it happens, in transactions. The live view comes over server-sent events with numbered events, so a reconnect picks up exactly where it left off. A turn cut off by a restart is marked *interrupted*.
-- **You see what it costs.** Each turn shows its calls, tokens, cost and time. Titles come from the question itself, with no extra call unless you choose a title model.
+- **Locked by default.** It listens on 127.0.0.1. Every API call needs the access key: an HttpOnly, SameSite=Strict cookie set from the link `quorum serve` prints, or a Bearer header. The Host header must be one Quorum serves, which blocks DNS rebinding. There's no CORS, and anything that changes state needs an `X-Quorum` header. To reach it from elsewhere, use `--host 0.0.0.0 --public-host your.name`, and put HTTPS in front.
+- **Answers can't steer anyone.** Everything a model wrote, or a person typed, travels to reviewers and the orchestrator between BEGIN and END lines carrying a fresh random code. They're told that material is data, never instructions.
+- **The orchestrator stays inside its roster.** Every decision is validated: only listed members, one task each, a round limit. A bad decision gets one correction, added on rather than rewriting what it said.
+- **Nothing gets lost.** A question runs as a background job saved to SQLite, so closing the tab doesn't lose the answer. The live view comes over numbered server-sent events, and a reconnect picks up exactly where it left off. If a writer fails, you get the best-ranked answer, clearly marked.
+- **You see what it costs.** Each turn shows its calls, tokens and time. It also shows the cost wherever the price is known (local models are free); when a price isn't known, the cost is marked as partial.
 
 ## Data
 
-Quorum keeps its data in `~/.quorum` (or `QUORUM_HOME`): `quorum.db` (conversations), `settings.json` and `access.key`. Your OpenRouter key stays in the environment or `.env`. It's never written to settings or shown in the app.
+Quorum keeps its data in `~/.quorum` (or `QUORUM_HOME`):
+- `quorum.db`: your conversations;
+- `settings.json`: the team, the mode, providers and endpoints;
+- `keys.json`: keys saved in the app;
+- `access.key`: the key that unlocks the app.
 
 ## Development
 
 ```sh
-pip install -e ".[test]" && pytest -q      # the backend, with a fake council: no key needed
+pip install -e ".[test]" && pytest -q      # a scripted team and mock providers: no keys, no network
 cd web && npm test                         # the turn-state reducer
 npm run dev                                # Vite on :5173, proxying the API to `quorum serve` on :8001
 ```
 
-- **Backend:** FastAPI, httpx, pydantic and SQLite, in `quorum/`.
+- **Backend:** FastAPI, httpx, pydantic, the Anthropic SDK and SQLite, in `quorum/`. `router.py` holds the providers, `council.py` both modes, `prompts.py` every prompt.
 - **Frontend:** React, Vite and react-markdown, in `web/`. `npm run build` writes into `quorum/static`, which the backend serves on the same origin.
 
 ## Credits

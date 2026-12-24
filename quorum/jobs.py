@@ -56,17 +56,19 @@ class Jobs:
 
     async def _run(self, job: Job, question: str, history: list[dict[str, str]], first: bool) -> None:
         provider, settings = self._provider(), self._settings()
-        partial: dict[str, Any] = {"answers": [], "reviews": [], "standings": [], "verdict": None}
+        partial: dict[str, Any] = {"mode": settings.mode, "plan": [], "answers": [], "reviews": [], "standings": [], "verdict": None}
 
         def emit(kind: str, data: dict[str, Any]) -> None:
             job.add(kind, data)
-            if kind == "answer":
+            if kind == "plan":
+                partial["plan"].append(data)
+            elif kind == "answer":
                 partial["answers"].append(data)
             elif kind == "review":
                 partial["reviews"].append(data)
             elif kind == "standings":
                 partial["standings"] = data["standings"]
-            if kind in ("answer", "review", "standings"):
+            if kind in ("plan", "answer", "review", "standings"):
                 self.store.save_turn(job.turn_id, partial)   # progress survives a crash or a closed tab
 
         status = "failed"

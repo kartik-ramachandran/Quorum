@@ -90,6 +90,82 @@ def chair(question: str, history: list[dict[str, str]], answers: list[dict], rev
             {"role": "user", "content": "\n".join(p for p in parts if p)}]
 
 
+ORCHESTRATE_SYSTEM = (
+    "You coordinate a team of AI models to give the best possible answer to a person's question. "
+    "You decide, round by round, whether to answer now or to consult members of your team, which members, "
+    "and what to ask each of them. Consult when it genuinely helps: independent views on a judgement call, "
+    "checking facts or maths, a member's particular strength, or keeping private material on a local model. "
+    "Answer straight away when the question is simple. Mind the cost: don't consult everyone by habit. "
+    "Each member sees the conversation and the question, plus the task you give it; members don't see each "
+    "other's work unless you ask for a peer review, where members who answered the same task rank each other's "
+    "answers anonymously. {rule}\n\n"
+    "Reply with one JSON object and nothing else, in one of these two shapes:\n"
+    '{{"action": "consult", "reason": "<one or two sentences>", "review": true or false, '
+    '"tasks": [{{"member": "<a member id from the roster>", "task": "<what to ask it>"}}]}}\n'
+    '{{"action": "answer", "reason": "<one or two sentences>"}}\n'
+    "With \"answer\" you'll be asked to write the final answer next."
+)
+
+
+def roster_text(roster: list[dict[str, str]]) -> str:
+    return "\n".join(f"- {m['id']} ({m['where']}; {m['price']})" + (f": {m['note']}" if m.get("note") else "") for m in roster)
+
+
+def orchestrate(question: str, history: list[dict[str, str]], roster: list[dict[str, str]], rounds: list[dict],
+                round_no: int, max_rounds: int, max_tasks: int, code: str) -> list[dict[str, str]]:
+    parts = [transcript(history, code), f"The question:\n\n{fence('QUESTION', question, code)}\n",
+             f"Your team (use only these ids):\n{roster_text(roster)}\n"]
+    if rounds:
+        parts.append("What you've gathered so far:\n")
+        for r in rounds:
+            parts.append(f"Round {r['round']}: you asked for {len(r['answers'])} answer(s)" + (" with peer review." if r.get("reviewed") else "."))
+            for a in r["answers"]:
+                head = f"ANSWER FROM {a['model']}"
+                body = a["content"] if a["ok"] else f"(this member failed: {a['error']})"
+                parts.append(f"Task given to {a['model']}: {a.get('task') or 'answer the question'}")
+                parts.append(fence(head, body, code))
+            if r.get("standings"):
+                parts.append("Peer review standings: " + ", ".join(f"{s['model']} {s['score']:.2f}" for s in r["standings"]))
+    left = max_rounds - round_no + 1
+    if left <= 1 and rounds:
+        parts.append("\nThis is the last round: reply with action \"answer\".")
+    else:
+        parts.append(f"\nRound {round_no} of at most {max_rounds}. You may give up to {max_tasks} task(s) this round, "
+                     "at most one per member. Decide now.")
+    return [{"role": "system", "content": ORCHESTRATE_SYSTEM.format(rule=DATA_RULE.format(code=code))},
+            {"role": "user", "content": "\n".join(p for p in parts if p)}]
+
+
+def member_task(question: str, task: str | None) -> str:
+    """What a consulted member is asked: the question, plus the coordinator's specific task."""
+    if not task:
+        return question
+    return f"{question}\n\n---\nThe coordinator of a team of AI models is asking you specifically:\n{task}"
+
+
+FINAL_SYSTEM = (
+    "You coordinate a team of AI models and have finished consulting them. Write the final answer for the person "
+    "who asked, using what the members found where it helps. Where they disagree, say so and say which view holds "
+    "up and why. Answer the question directly: don't describe the process unless it helps. {rule}"
+)
+
+
+def final(question: str, history: list[dict[str, str]], rounds: list[dict], code: str) -> list[dict[str, str]]:
+    parts = [transcript(history, code), f"The question:\n\n{fence('QUESTION', question, code)}\n"]
+    for r in rounds:
+        for a in (x for x in r["answers"] if x["ok"]):
+            parts.append(f"Task given to {a['model']}: {a.get('task') or 'answer the question'}")
+            parts.append(fence(f"ANSWER FROM {a['model']}", a["content"], code))
+        if r.get("standings"):
+            parts.append("Peer review standings (score 1.0 = ranked first by everyone): "
+                         + ", ".join(f"{s['model']} {s['score']:.2f}" for s in r["standings"]))
+    if not any(r["answers"] for r in rounds):
+        parts.append("You chose to answer without consulting anyone.")
+    parts.append("\nNow write the final answer.")
+    return [{"role": "system", "content": FINAL_SYSTEM.format(rule=DATA_RULE.format(code=code))},
+            {"role": "user", "content": "\n".join(p for p in parts if p)}]
+
+
 def title(question: str) -> list[dict[str, str]]:
     code = boundary()
     return [{"role": "system", "content": "Reply with a title of at most six words for the conversation that starts with the question below. "

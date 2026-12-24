@@ -14,9 +14,8 @@ H = {"X-Quorum": "1"}
 
 @pytest.fixture()
 def app_parts(tmp_path, monkeypatch):
-    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     monkeypatch.chdir(tmp_path)
-    save_settings(tmp_path, Settings(council=["a/one", "b/two", "c/three"], chairman="a/one"))
+    save_settings(tmp_path, Settings(council=["ollama/one", "ollama/two", "ollama/three"], chairman="ollama/one"))
     demo = Demo(delay=0.02)
     app = create_app(tmp_path, provider=demo, allowed_hosts={"testserver"})
     with TestClient(app) as client:
@@ -131,21 +130,46 @@ def test_settings_are_validated_and_saved(client, app_parts):
     folder = app_parts[3]
     bad = client.put("/api/settings", json={"council": ["not a model"], "chairman": "a/one"}, headers=H)
     assert bad.status_code == 422
-    good = client.put("/api/settings", json={"council": ["x/y", "x/y", "z/w"], "chairman": "z/w", "review": False}, headers=H).json()
-    assert good["council"] == ["x/y", "z/w"] and good["review"] is False
-    assert json.loads((folder / "settings.json").read_text())["chairman"] == "z/w"
+    good = client.put("/api/settings", json={"council": ["openai/y", "openai/y", "ollama/w"], "chairman": "ollama/w", "review": False}, headers=H).json()
+    assert good["council"] == ["openai/y", "ollama/w"] and good["review"] is False
+    assert json.loads((folder / "settings.json").read_text())["chairman"] == "ollama/w"
 
 
-def test_without_a_key_asking_fails_cleanly(tmp_path, monkeypatch):
-    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+def test_without_keys_each_member_says_what_is_missing(tmp_path, monkeypatch):
+    import httpx
+    for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "OPENAI_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
     monkeypatch.chdir(tmp_path)
-    app = create_app(tmp_path, allowed_hosts={"testserver"})
+    nobody = httpx.MockTransport(lambda request: httpx.Response(401, json={"error": {"message": "no credentials"}}))
+    app = create_app(tmp_path, allowed_hosts={"testserver"}, transport=nobody)
     with TestClient(app) as client:
         client.post("/api/unlock", json={"key": app.state.key}, headers=H)
+        status = {p["id"]: p for p in client.get("/api/providers").json()["providers"]}
+        assert not status["openai"]["ready"] and not status["google"]["ready"]
         cid = client.post("/api/conversations", headers=H).json()["id"]
-        r = client.post(f"/api/conversations/{cid}/turns", json={"question": "hi"}, headers=H)
-        assert r.status_code == 400 and "OPENROUTER_API_KEY" in r.json()["detail"]
-        assert client.get(f"/api/conversations/{cid}").json()["turns"] == []   # nothing half-saved
+        client.post(f"/api/conversations/{cid}/turns", json={"question": "hi"}, headers=H)
+        turn = wait_done(client, cid)
+        assert turn["status"] == "failed"
+        errors = " ".join(a["error"] for a in turn["result"]["answers"])
+        assert "no OpenAI key" in errors and "no Google Gemini key" in errors and "Anthropic" in errors
+
+
+def test_keys_are_saved_write_only(client, app_parts):
+    folder = app_parts[3]
+    r = client.put("/api/providers/keys", json={"openai": "sk-test-1234567890"}, headers=H)
+    assert r.status_code == 200 and "sk-test" not in r.text
+    assert "sk-test-1234567890" in (folder / "keys.json").read_text()
+    assert client.put("/api/providers/keys", json={"openai": "has spaces in it"}, headers=H).status_code == 400
+    client.put("/api/providers/keys", json={"openai": ""}, headers=H)
+    assert "openai" not in (folder / "keys.json").read_text()
+
+
+def test_settings_refuse_unknown_providers(client):
+    r = client.put("/api/settings", json={"council": ["madeup/model"], "chairman": "anthropic/claude-opus-5-5"}, headers=H)
+    assert r.status_code == 422 and "madeup/model" in r.json()["detail"]
+    ok = client.put("/api/settings", json={"council": ["lab/qwen", "ollama/llama3.3"], "chairman": "ollama/llama3.3",
+                                           "endpoints": [{"name": "lab", "base_url": "http://10.0.0.5:8000/v1"}]}, headers=H)
+    assert ok.status_code == 200 and ok.json()["endpoints"][0]["name"] == "lab"
 
 
 def test_turns_cut_off_by_a_restart_are_marked_interrupted(tmp_path):

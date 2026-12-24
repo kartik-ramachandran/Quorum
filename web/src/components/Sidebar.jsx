@@ -36,7 +36,7 @@ export default function Sidebar({ conversations, currentId, onSelect, onNew, onD
         ))}
       </nav>
       <button type="button" className="btn ghost wide" onClick={onSettings}>
-        <Icon name="gear" /> Council settings
+        <Icon name="gear" /> Settings
       </button>
     </aside>
   );

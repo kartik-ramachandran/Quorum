@@ -11,7 +11,7 @@ COUNCIL = ["a/one", "b/two", "c/three", "d/four"]
 
 def run(provider, settings=None, history=None, question="Which is better?"):
     events = []
-    result = asyncio.run(run_turn(provider, settings or Settings(council=COUNCIL, chairman="a/one"), history or [], question,
+    result = asyncio.run(run_turn(provider, settings or Settings(mode="council", council=COUNCIL, chairman="a/one"), history or [], question,
                                   lambda kind, data: events.append((kind, data)), rng=random.Random(7)))
     return result, events
 
@@ -78,12 +78,12 @@ def test_when_the_chairman_fails_the_top_ranked_answer_is_given():
 def test_everyone_failing_is_reported_not_crashed():
     result, events = run(Demo(fail=set(COUNCIL)))
     assert result["verdict"] is None and "No member" in result["error"]
-    assert events[-1][0] == "failed"
+    assert [k for k, _ in events][-2:] == ["failed", "usage"]
 
 
 def test_review_can_be_switched_off_and_usage_is_counted():
     demo = Demo()
-    result, events = run(demo, Settings(council=COUNCIL, chairman="a/one", review=False))
+    result, events = run(demo, Settings(mode="council", council=COUNCIL, chairman="a/one", review=False))
     assert not [c for c in demo.calls if c["purpose"] == "review"] and result["reviews"] == []
     assert result["usage"]["calls"] == 5 and result["usage"]["cost"] > 0
     assert events[-1][0] == "usage"
@@ -91,12 +91,12 @@ def test_review_can_be_switched_off_and_usage_is_counted():
 
 def test_a_single_answer_skips_review():
     demo = Demo()
-    result, _ = run(demo, Settings(council=["a/one"], chairman="a/one"))
+    result, _ = run(demo, Settings(mode="council", council=["a/one"], chairman="a/one"))
     assert result["reviews"] == [] and result["verdict"]["ok"]
 
 
 def test_answers_arrive_as_each_finishes_then_reviews_then_verdict():
     _, events = run(Demo(delay=0.01))
     kinds = [k for k, _ in events]
-    assert kinds[:5] == ["stage", "answer", "answer", "answer", "answer"]
+    assert kinds[:5] == ["stage", "answer", "answer", "answer", "answer"]   # council mode: no plan step
     assert kinds.index("standings") < kinds.index("verdict") < kinds.index("usage")

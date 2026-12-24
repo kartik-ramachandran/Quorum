@@ -6,8 +6,11 @@ export function emptyTurn(turn) {
     id: turn.id,
     question: turn.question,
     status: turn.status,
-    stage: turn.status === 'running' ? 'answers' : null,
+    mode: r.mode || 'council',
+    stage: null,
+    round: 1,
     members: [],
+    plan: r.plan || [],
     answers: r.answers || [],
     reviews: r.reviews || [],
     standings: r.standings || [],
@@ -18,8 +21,10 @@ export function emptyTurn(turn) {
   };
 }
 
+const keyOf = (item, key) => item.id || item[key];
+
 function upsert(list, item, key) {
-  const i = list.findIndex((x) => x[key] === item[key]);
+  const i = list.findIndex((x) => keyOf(x, key) === keyOf(item, key));
   if (i === -1) return [...list, item];
   const copy = list.slice();
   copy[i] = item;
@@ -29,7 +34,10 @@ function upsert(list, item, key) {
 export function applyEvent(state, kind, data) {
   switch (kind) {
     case 'stage':
-      return { ...state, stage: data.stage, members: data.stage === 'answers' ? data.models : state.members };
+      return { ...state, stage: data.stage, round: data.round || state.round, mode: data.stage === 'plan' ? 'orchestrated' : state.mode,
+        members: data.stage === 'answers' ? data.models : state.members };
+    case 'plan':
+      return { ...state, mode: 'orchestrated', plan: upsert(state.plan, { ...data, id: `plan:${data.round}` }, 'id') };
     case 'answer':
       return { ...state, answers: upsert(state.answers, data, 'model') };
     case 'review':

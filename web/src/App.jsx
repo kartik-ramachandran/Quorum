@@ -135,15 +135,16 @@ export default function App() {
               <Seats size={88} />
               <h2>Ask the council.</h2>
               <p className="muted">
-                {settings ? settings.council.length : 'Several'} models answer independently, review each other's answers without knowing whose
-                they are, and a chairman writes one answer from the best of them.
+                {settings && settings.mode === 'orchestrated'
+                  ? <>Your orchestrator, <b>{settings.chairman.split('/').pop()}</b>, decides how to answer: alone, or by consulting the right members of a team of {settings.council.length}, giving each its own task, and having them review each other.</>
+                  : <>{settings ? settings.council.length : 'Several'} models answer independently, review each other's answers without knowing whose they are, and a chairman writes one answer from the best of them.</>}
               </p>
-              {!me.has_key && (
-                <p className="notice"><Icon name="alert" size={14} /> No OpenRouter key is set. Add <code>OPENROUTER_API_KEY</code> and restart, or run <code>quorum serve --demo</code>.</p>
+              {!me.ready && (
+                <p className="notice"><Icon name="alert" size={14} /> No provider is ready yet. Add a key in <button type="button" className="link" onClick={() => setShowSettings(true)}>Settings → Providers</button>, or start Ollama for local models.</p>
               )}
               <div className="examples">
                 {EXAMPLES.map((q) => (
-                  <button key={q} type="button" className="example" onClick={() => ask(q)} disabled={!me.has_key}>{q}</button>
+                  <button key={q} type="button" className="example" onClick={() => ask(q)}>{q}</button>
                 ))}
               </div>
             </section>
@@ -156,10 +157,10 @@ export default function App() {
         </div>
 
         {error && <p className="notice bad floating"><Icon name="alert" size={14} /> {error}</p>}
-        <Composer onAsk={ask} busy={busy} disabled={!me.has_key}
+        <Composer onAsk={ask} busy={busy} disabled={false}
           placeholder={turns.length ? 'Ask a follow-up…' : 'Ask the council anything…'} />
       </main>
-      {showSettings && <Settings onClose={() => setShowSettings(false)} onSaved={setSettings} />}
+      {showSettings && <Settings onClose={() => { setShowSettings(false); api.me().then(setMe).catch(() => {}); }} onSaved={setSettings} />}
     </div>
   );
 }

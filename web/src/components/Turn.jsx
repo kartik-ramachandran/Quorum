@@ -2,28 +2,24 @@ import { useState } from 'react';
 import { Icon, Markdown, ModelDot, ModelName, Spinner } from './Bits.jsx';
 import { money, shortName } from '../turnState.js';
 
-const STAGES = [
-  ['answers', 'Answers'],
-  ['reviews', 'Peer review'],
-  ['verdict', 'Verdict'],
-];
+const STAGES = {
+  orchestrated: [['plan', 'Deciding'], ['answers', 'Consulting'], ['reviews', 'Peer review'], ['verdict', 'Answer']],
+  council: [['answers', 'Answers'], ['reviews', 'Peer review'], ['verdict', 'Verdict']],
+};
 
 function Tracker({ turn }) {
-  const at = turn.stage;
-  const order = STAGES.map(([k]) => k);
-  const reached = (k) => {
-    if (turn.status !== 'running') return true;
-    return order.indexOf(k) <= order.indexOf(at);
-  };
+  const stages = STAGES[turn.mode] || STAGES.council;
+  const order = stages.map(([k]) => k);
+  const used = (k) => k !== 'reviews' || turn.reviews.length > 0 || turn.stage === 'reviews';
   return (
     <ol className="tracker" aria-label="Progress">
-      {STAGES.map(([key, label]) => {
-        const live = turn.status === 'running' && at === key;
-        const done = reached(key) && !live;
+      {stages.filter(([k]) => turn.status === 'running' || used(k)).map(([key, label]) => {
+        const live = turn.status === 'running' && turn.stage === key;
+        const done = turn.status !== 'running' || (turn.stage && order.indexOf(key) < order.indexOf(turn.stage));
         return (
-          <li key={key} className={`${live ? 'live' : ''} ${done ? 'done' : ''}`}>
+          <li key={key} className={`${live ? 'live' : ''} ${done && !live ? 'done' : ''}`}>
             <span className="tick">{live ? <Spinner /> : done ? <Icon name="check" size={12} /> : null}</span>
-            {label}
+            {label}{live && turn.mode === 'orchestrated' && turn.round > 1 ? ` · round ${turn.round}` : ''}
           </li>
         );
       })}
@@ -65,6 +61,35 @@ function Tabs({ items, render, empty }) {
   );
 }
 
+function Plan({ plan }) {
+  if (!plan.length) return null;
+  return (
+    <ol className="plan" aria-label="What the orchestrator decided">
+      {plan.map((p) => (
+        <li key={p.round} className={`plan-step ${p.action}`}>
+          <span className="plan-round">Round {p.round}</span>
+          <div className="plan-body">
+            <p className="plan-head">
+              {p.action === 'answer'
+                ? <><b>Answer now</b>{p.round === 1 ? ' · nobody consulted' : ''}</>
+                : <><b>Consult {p.tasks.length}</b>{p.review ? ' · with peer review' : ''}</>}
+              {p.fallback && <span className="pill warn">fallback</span>}
+            </p>
+            {p.reason && <p className="plan-reason">{p.reason}</p>}
+            {p.action === 'consult' && (
+              <ul className="plan-tasks">
+                {p.tasks.map((t) => (
+                  <li key={t.member}><ModelName model={t.member} />{t.task ? <span className="task">{t.task}</span> : <span className="muted small">the question as asked</span>}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 function Standings({ standings, counted, total }) {
   if (!standings.length) return null;
   return (
@@ -74,43 +99,35 @@ function Standings({ standings, counted, total }) {
           <span className="place">{i + 1}</span>
           <ModelName model={s.model} />
           <span className="bar"><span style={{ width: `${Math.max(4, s.score * 100)}%` }} /></span>
-          <span className="score" title={`Average place ${s.average_place} from ${s.votes} review(s)`}>
-            {Math.round(s.score * 100)}
-          </span>
+          <span className="score" title={`Average place ${s.average_place} from ${s.votes} review(s)`}>{Math.round(s.score * 100)}</span>
         </div>
       ))}
-      <p className="muted small">
-        Score: 100 means every reviewer ranked it first. Reviewers never see their own answer.
-        {total > 0 && ` ${counted} of ${total} reviews counted.`}
-      </p>
+      <p className="muted small">Score: 100 means every reviewer ranked it first. Reviewers never see their own answer.{total > 0 && ` ${counted} of ${total} reviews counted.`}</p>
     </div>
   );
 }
 
+function waiting(turn) {
+  const okCount = turn.answers.filter((a) => a.ok && (a.round || 1) === turn.round).length;
+  switch (turn.stage) {
+    case 'plan': return turn.round > 1 ? 'The orchestrator is reading the results and deciding what next…' : 'The orchestrator is deciding how to answer…';
+    case 'answers': return `Consulting: ${turn.answers.filter((a) => (a.round || 1) === turn.round).length} of ${turn.members.length || '…'} answered`;
+    case 'reviews': return `Peer review: ${turn.reviews.filter((r) => (r.round || 1) === turn.round).length} of ${okCount} done`;
+    case 'verdict': return turn.mode === 'orchestrated' ? 'The orchestrator is writing the answer…' : 'The chairman is writing the answer…';
+    default: return 'Starting…';
+  }
+}
+
 function Verdict({ turn }) {
   const v = turn.verdict;
-  if (!v) {
-    return (
-      <div className="verdict waiting">
-        <Spinner />
-        <span>
-          {turn.stage === 'answers' && `Waiting for answers: ${turn.answers.length} of ${turn.members.length || '…'} in`}
-          {turn.stage === 'reviews' && `The members are reviewing each other: ${turn.reviews.length} of ${turn.answers.filter((a) => a.ok).length} done`}
-          {turn.stage === 'verdict' && 'The chairman is writing the answer…'}
-          {!turn.stage && 'Working…'}
-        </span>
-      </div>
-    );
-  }
+  if (!v) return <div className="verdict waiting"><Spinner /><span>{waiting(turn)}</span></div>;
   return (
     <div className={`verdict ${v.fallback ? 'fallback' : ''}`}>
       <div className="verdict-head">
-        <span className="eyebrow">{v.fallback ? 'Top-ranked answer' : "The council's answer"}</span>
-        <span className="by">by <ModelName model={v.model} strong /></span>
+        <span className="eyebrow">{v.fallback ? 'Top-ranked answer' : turn.mode === 'orchestrated' ? 'The answer' : "The council's answer"}</span>
+        <span className="by">by <ModelName model={v.served_by || v.model} strong />{v.served_by ? ' (fallback)' : ''}</span>
       </div>
-      {v.fallback && (
-        <p className="notice"><Icon name="alert" size={14} /> The chairman couldn't answer ({v.error}). This is the answer the reviews ranked highest.</p>
-      )}
+      {v.fallback && <p className="notice"><Icon name="alert" size={14} /> The {turn.mode === 'orchestrated' ? 'orchestrator' : 'chairman'} couldn't write it ({v.error}). This is the best-ranked answer.</p>}
       <Markdown>{v.content}</Markdown>
       <Reasoning text={v.reasoning} />
     </div>
@@ -118,18 +135,23 @@ function Verdict({ turn }) {
 }
 
 export default function Turn({ turn }) {
-  const okAnswers = turn.answers.filter((a) => a.ok);
   const [open, setOpen] = useState(false);
+  const okAnswers = turn.answers.filter((a) => a.ok);
   const failed = turn.status === 'failed' && !turn.verdict;
   const unreadable = turn.reviews.filter((r) => r.ok && !r.readable).length;
+  const rounds = new Set(turn.answers.map((a) => a.round || 1)).size;
+  const tag = (item) => (rounds > 1 ? `r${item.round || 1}` : '');
+  const consulted = turn.mode === 'orchestrated' && turn.plan.length > 0 && turn.answers.length === 0 && turn.status !== 'running';
+  const cost = turn.usage && (turn.usage.unpriced ? `≥ ${money(turn.usage.cost)}` : money(turn.usage.cost));
+
   return (
     <article className="turn">
       <div className="question"><Markdown>{turn.question}</Markdown></div>
-
       <section className="council-card">
         <Tracker turn={turn} />
+        {turn.mode === 'orchestrated' && <Plan plan={turn.plan} />}
         {failed ? (
-          <div className="verdict failed"><Icon name="alert" /> {turn.error || 'The council could not answer.'}</div>
+          <div className="verdict failed"><Icon name="alert" /> {turn.error || 'No answer could be written.'}</div>
         ) : turn.status === 'interrupted' && !turn.verdict ? (
           <div className="verdict failed"><Icon name="alert" /> This turn was cut off when Quorum restarted. Ask again to get an answer.</div>
         ) : (
@@ -138,12 +160,13 @@ export default function Turn({ turn }) {
 
         <Standings standings={turn.standings} counted={turn.reviews.filter((r) => r.ok && r.readable).length} total={turn.reviews.length} />
 
-        {(turn.answers.length > 0 || turn.status === 'running') && (
+        {(turn.answers.length > 0 || (turn.status === 'running' && turn.stage === 'answers')) && !consulted && (
           <button type="button" className="disclose" onClick={() => setOpen(!open)} aria-expanded={open}>
             <span className={`chev ${open ? 'open' : ''}`}><Icon name="chevron" size={14} /></span>
-            How the council got here
+            {turn.mode === 'orchestrated' ? 'What the team said' : 'How the council got here'}
             <span className="muted small">
-              {okAnswers.length} answers · {turn.reviews.length} reviews{unreadable ? ` · ${unreadable} unreadable ranking${unreadable > 1 ? 's' : ''}` : ''}
+              {okAnswers.length} answer{okAnswers.length === 1 ? '' : 's'} · {turn.reviews.length} review{turn.reviews.length === 1 ? '' : 's'}
+              {rounds > 1 ? ` · ${rounds} rounds` : ''}{unreadable ? ` · ${unreadable} unreadable` : ''}
             </span>
           </button>
         )}
@@ -154,33 +177,37 @@ export default function Turn({ turn }) {
             <Tabs
               empty="No answers yet."
               items={[
-                ...turn.answers.map((a) => ({ key: a.model, model: a.model, bad: !a.ok, badge: a.ok ? (a.seconds ? `${a.seconds}s` : '') : 'failed', a })),
-                ...turn.members.filter((m) => !turn.answers.some((a) => a.model === m)).map((m) => ({ key: m, model: m, badge: '…', a: null })),
+                ...turn.answers.map((a) => ({ key: a.id || a.model, model: a.model, bad: !a.ok,
+                  badge: [tag(a), a.ok ? (a.seconds ? `${a.seconds}s` : '') : 'failed'].filter(Boolean).join(' · '), a })),
+                ...(turn.status === 'running' && turn.stage === 'answers'
+                  ? turn.members.filter((m) => !turn.answers.some((a) => a.model === m && (a.round || 1) === turn.round)).map((m) => ({ key: `wait:${m}`, model: m, badge: '…', a: null }))
+                  : []),
               ]}
               render={({ a, model }) => !a ? <p className="muted"><Spinner /> {shortName(model)} is answering…</p>
                 : !a.ok ? <p className="notice bad"><Icon name="alert" size={14} /> {a.error}</p>
-                : (<><Markdown>{a.content}</Markdown><Reasoning text={a.reasoning} /></>)}
+                : (<>
+                    {a.task && <p className="asked"><span className="muted small">Asked to:</span> {a.task}</p>}
+                    <Markdown>{a.content}</Markdown>
+                    {a.served_by && <p className="muted small">Answered by {a.served_by} after a fallback.</p>}
+                    <Reasoning text={a.reasoning} />
+                  </>)}
             />
-
             {turn.reviews.length > 0 && <h4>Peer reviews</h4>}
             {turn.reviews.length > 0 && (
               <Tabs
                 empty=""
-                items={turn.reviews.map((r) => ({ key: r.reviewer, model: r.reviewer, bad: !r.ok || !r.readable, badge: !r.ok ? 'failed' : !r.readable ? 'unreadable' : '', r }))}
+                items={turn.reviews.map((r) => ({ key: r.id || r.reviewer, model: r.reviewer, bad: !r.ok || !r.readable,
+                  badge: [tag(r), !r.ok ? 'failed' : !r.readable ? 'unreadable' : ''].filter(Boolean).join(' · '), r }))}
                 render={({ r }) => !r.ok ? <p className="notice bad"><Icon name="alert" size={14} /> {r.error}</p> : (
                   <>
                     <div className="key">
                       <span className="muted small">This reviewer saw:</span>
-                      {Object.entries(r.labels).map(([label, model]) => (
-                        <span key={label} className="key-chip"><b>{label}</b> = <ModelName model={model} /></span>
-                      ))}
+                      {Object.entries(r.labels).map(([label, model]) => <span key={label} className="key-chip"><b>{label}</b> = <ModelName model={model} /></span>)}
                     </div>
                     <Markdown>{r.critique}</Markdown>
                     {r.ranking_models ? (
-                      <p className="ranked">
-                        <span className="muted small">Read as:</span>{' '}
-                        {r.ranking_models.map((m, i) => <span key={m} className="rank-chip">{i + 1}. {shortName(m)}</span>)}
-                      </p>
+                      <p className="ranked"><span className="muted small">Read as:</span>{' '}
+                        {r.ranking_models.map((m, i) => <span key={m} className="rank-chip">{i + 1}. {shortName(m)}</span>)}</p>
                     ) : r.readable ? null : (
                       <p className="notice"><Icon name="alert" size={14} /> This ranking didn't name every answer exactly once, so it isn't counted.</p>
                     )}
@@ -195,7 +222,7 @@ export default function Turn({ turn }) {
           <footer className="usage">
             <span>{turn.usage.calls || 0} calls</span>
             <span>{Math.round((turn.usage.prompt_tokens || 0) + (turn.usage.completion_tokens || 0)).toLocaleString()} tokens</span>
-            <span>{money(turn.usage.cost)}</span>
+            <span title={turn.usage.unpriced ? `${turn.usage.unpriced} call(s) to models without a known price aren't included` : undefined}>{cost}</span>
             {turn.seconds?.total != null && <span>{turn.seconds.total}s</span>}
           </footer>
         )}

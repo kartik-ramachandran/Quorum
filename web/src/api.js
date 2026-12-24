@@ -34,6 +34,8 @@ export const api = {
   settings: () => call('GET', '/api/settings'),
   saveSettings: (s) => call('PUT', '/api/settings', s),
   models: () => call('GET', '/api/models'),
+  providers: () => call('GET', '/api/providers'),
+  saveKeys: (keys) => call('PUT', '/api/providers/keys', keys),
   conversations: () => call('GET', '/api/conversations'),
   createConversation: () => call('POST', '/api/conversations'),
   conversation: (id) => call('GET', `/api/conversations/${id}`),
@@ -46,7 +48,7 @@ export const api = {
 // across network chunks, and reconnects with Last-Event-ID so nothing is missed or repeated.
 export function listen(turnId, onEvent) {
   const source = new EventSource(`/api/turns/${turnId}/events`);
-  const kinds = ['title', 'stage', 'answer', 'review', 'standings', 'verdict', 'usage', 'failed', 'snapshot', 'end'];
+  const kinds = ['title', 'stage', 'plan', 'answer', 'review', 'standings', 'verdict', 'usage', 'failed', 'snapshot', 'end'];
   for (const kind of kinds) {
     source.addEventListener(kind, (e) => {
       let data = {};

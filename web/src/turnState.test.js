@@ -18,6 +18,17 @@ test('events build the turn step by step', () => {
   assert.equal(s.verdict.content, 'V');
 });
 
+test('rounds keep answers apart, and plans are listed', () => {
+  let s = emptyTurn({ id: 't', question: 'Q?', status: 'running' });
+  s = applyEvent(s, 'plan', { round: 1, action: 'consult', tasks: [{ member: 'a/one', task: 'x' }] });
+  s = applyEvent(s, 'answer', { id: '1:a/one', round: 1, model: 'a/one', ok: true });
+  s = applyEvent(s, 'answer', { id: '2:a/one', round: 2, model: 'a/one', ok: true });
+  s = applyEvent(s, 'plan', { round: 2, action: 'answer' });
+  assert.equal(s.answers.length, 2, 'the same member in two rounds is two answers');
+  assert.equal(s.plan.length, 2);
+  assert.equal(s.mode, 'orchestrated');
+});
+
 test('a snapshot restores a finished turn', () => {
   const s = applyEvent(emptyTurn({ id: 't', question: 'Q?', status: 'running' }), 'snapshot',
     { status: 'interrupted', result: { answers: [{ model: 'a/one', ok: true }] } });

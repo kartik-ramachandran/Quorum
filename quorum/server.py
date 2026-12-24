@@ -22,9 +22,10 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import __version__
-from .config import Settings, api_key, load_settings, save_settings, write_atomic
+from .config import Keys, Settings, load_settings, save_settings, write_atomic
 from .jobs import Jobs
-from .providers import Demo, OpenRouter, Provider
+from .providers import Demo, Provider
+from .router import Router
 from .store import Store
 
 STATIC = Path(__file__).with_name("static")
@@ -66,22 +67,25 @@ class Unlock(BaseModel):
     key: str = Field(min_length=1, max_length=200)
 
 
+class ProviderKeys(BaseModel):
+    """Write-only: a key to save, or an empty string to remove it. Keys are never sent back."""
+    anthropic: str | None = Field(None, max_length=400)
+    openai: str | None = Field(None, max_length=400)
+    google: str | None = Field(None, max_length=400)
+
+
 def create_app(folder: Path, *, demo: bool = False, provider: Provider | None = None,
-               allowed_hosts: set[str] | None = None, secure_cookie: bool = False) -> FastAPI:
+               allowed_hosts: set[str] | None = None, secure_cookie: bool = False, transport=None) -> FastAPI:
     """`allowed_hosts`: the Host headers to answer (host:port). None means loopback on any port."""
     store = Store(folder / "quorum.db")
     key = access_key(folder)
+    keys = Keys(folder)
     state: dict[str, Any] = {"settings": load_settings(folder), "provider": provider}
 
     def get_provider() -> Provider:
+        """The demo council, or the router that sends each member straight to its own provider."""
         if state["provider"] is None:
-            if demo:
-                state["provider"] = Demo(delay=0.9)
-            else:
-                secret = api_key(folder)
-                if not secret:
-                    raise HTTPException(400, "No OpenRouter key. Set OPENROUTER_API_KEY (or put it in a .env file) and restart, or run with --demo.")
-                state["provider"] = OpenRouter(secret)
+            state["provider"] = Demo(delay=0.9) if demo else Router(keys, lambda: state["settings"], transport=transport)
         return state["provider"]
 
     jobs = Jobs(store, get_provider, lambda: state["settings"])
@@ -150,7 +154,20 @@ def create_app(folder: Path, *, demo: bool = False, provider: Provider | None = 
 
     @app.get("/api/me")
     async def me():
-        return {"version": __version__, "demo": demo, "has_key": demo or bool(api_key(folder))}
+        providers = await get_provider().status()
+        return {"version": __version__, "demo": demo, "ready": any(p["ready"] for p in providers)}
+
+    @app.get("/api/providers")
+    async def providers():
+        return {"providers": await get_provider().status(), "demo": demo}
+
+    @app.put("/api/providers/keys")
+    async def save_keys(body: ProviderKeys):
+        try:
+            keys.save({k: v for k, v in body.model_dump().items() if v is not None})
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from None
+        return {"providers": await get_provider().status()}
 
     # ---- settings ---------------------------------------------------------------------------------
     @app.get("/api/settings")
@@ -159,6 +176,10 @@ def create_app(folder: Path, *, demo: bool = False, provider: Provider | None = 
 
     @app.put("/api/settings")
     async def put_settings(body: Settings):
+        unknown = body.unknown_providers()
+        if unknown:
+            raise HTTPException(422, f"No provider for {', '.join(unknown)}. Use anthropic/, openai/, google/, ollama/, "
+                                     "or add an OpenAI-compatible endpoint first.")
         state["settings"] = body
         save_settings(folder, body)
         return body.model_dump()
@@ -202,7 +223,9 @@ def create_app(folder: Path, *, demo: bool = False, provider: Provider | None = 
 
     @app.post("/api/conversations/{cid}/turns")
     async def ask(cid: uuid.UUID, body: Question):
-        get_provider()  # fail fast, before anything is saved, if there's no key
+        unknown = state["settings"].unknown_providers()
+        if unknown:
+            raise HTTPException(400, f"No provider for {', '.join(unknown)}: fix the council in Settings.")
         try:
             turn = jobs.start(str(cid), body.question.strip())
         except RuntimeError:
