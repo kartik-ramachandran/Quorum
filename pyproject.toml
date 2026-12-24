@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quorum-council"
+version = "0.1.0"
+description = "Ask a council of AI models: they answer, review each other anonymously, and a chairman writes the verdict."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "httpx>=0.27",
+    "pydantic>=2.6",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+quorum = "quorum.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["quorum*"]
+
+[tool.setuptools.package-data]
+quorum = ["static/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,165 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { api, listen } from './api.js';
+import { applyEvent, emptyTurn } from './turnState.js';
+import { Icon, ModelName, Seats } from './components/Bits.jsx';
+import Composer from './components/Composer.jsx';
+import Lock from './components/Lock.jsx';
+import Settings from './components/Settings.jsx';
+import Sidebar from './components/Sidebar.jsx';
+import Turn from './components/Turn.jsx';
+
+const EXAMPLES = [
+  'Should a five-person startup use microservices or a monolith? Be specific.',
+  'What are the strongest arguments for and against a four-day work week?',
+  'Explain how HTTPS keeps a password safe, step by step, for a smart teenager.',
+];
+
+export default function App() {
+  const [me, setMe] = useState(undefined);          // undefined: loading; null: locked
+  const [settings, setSettings] = useState(null);
+  const [conversations, setConversations] = useState([]);
+  const [currentId, setCurrentId] = useState(null);
+  const [title, setTitle] = useState('');
+  const [turns, setTurns] = useState([]);
+  const [showSettings, setShowSettings] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [error, setError] = useState('');
+  const stops = useRef(new Map());
+  const bottom = useRef(null);
+  const busy = turns.some((t) => t.status === 'running');
+
+  const refreshList = useCallback(() => api.conversations().then(setConversations).catch(() => {}), []);
+
+  const boot = useCallback(async () => {
+    try {
+      const info = await api.me();
+      setMe(info);
+      setSettings(await api.settings());
+      refreshList();
+    } catch (e) {
+      setMe(e.status === 401 ? null : { error: e.message });
+    }
+  }, [refreshList]);
+
+  useEffect(() => { boot(); }, [boot]);
+
+  const follow = useCallback((turnId) => {
+    if (stops.current.has(turnId)) return;
+    const stop = listen(turnId, (kind, data) => {
+      if (kind === 'title') {
+        setTitle(data.title);
+        refreshList();
+      }
+      setTurns((all) => all.map((t) => (t.id === turnId ? applyEvent(t, kind, data) : t)));
+      if (kind === 'end') {
+        stops.current.delete(turnId);
+        refreshList();
+      }
+    });
+    stops.current.set(turnId, stop);
+  }, [refreshList]);
+
+  useEffect(() => () => { for (const stop of stops.current.values()) stop(); }, []);
+
+  const open = useCallback(async (id) => {
+    for (const stop of stops.current.values()) stop();
+    stops.current.clear();
+    setMenu(false);
+    setError('');
+    if (!id) {
+      setCurrentId(null);
+      setTurns([]);
+      setTitle('');
+      return;
+    }
+    try {
+      const conv = await api.conversation(id);
+      setCurrentId(id);
+      setTitle(conv.title);
+      setTurns(conv.turns.map(emptyTurn));
+      for (const t of conv.turns) if (t.status === 'running') follow(t.id);   // a reload mid-answer picks up where it was
+    } catch (e) {
+      setError(e.message);
+    }
+  }, [follow]);
+
+  useEffect(() => { bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [turns.length]);
+
+  const ask = async (question) => {
+    setError('');
+    try {
+      let id = currentId;
+      if (!id) {
+        const conv = await api.createConversation();
+        id = conv.id;
+        setCurrentId(id);
+        setTitle(conv.title);
+      }
+      const turn = await api.ask(id, question);
+      setTurns((all) => [...all, emptyTurn(turn)]);
+      follow(turn.id);
+      refreshList();
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+
+  const remove = async (id) => {
+    await api.remove(id).catch((e) => setError(e.message));
+    if (id === currentId) open(null);
+    refreshList();
+  };
+
+  if (me === undefined) return <div className="boot"><Seats size={48} /></div>;
+  if (me === null) return <Lock onUnlocked={boot} />;
+  if (me.error) return <div className="boot"><p className="notice bad">{me.error}</p></div>;
+
+  return (
+    <div className="app">
+      <Sidebar conversations={conversations} currentId={currentId} onSelect={open} onNew={() => open(null)}
+        onDelete={remove} onSettings={() => setShowSettings(true)} demo={me.demo} open={menu} onClose={() => setMenu(false)} />
+      <main className="main">
+        <header className="topline">
+          <button type="button" className="icon-btn only-narrow" onClick={() => setMenu(true)} aria-label="Open menu"><Icon name="menu" /></button>
+          <h1 className="conv-heading">{currentId ? title : 'New question'}</h1>
+          {settings && (
+            <div className="council-strip" title="The council">
+              {settings.council.map((m) => <ModelName key={m} model={m} />)}
+            </div>
+          )}
+        </header>
+
+        <div className="scroll">
+          {turns.length === 0 ? (
+            <section className="hero">
+              <Seats size={88} />
+              <h2>Ask the council.</h2>
+              <p className="muted">
+                {settings ? settings.council.length : 'Several'} models answer independently, review each other's answers without knowing whose
+                they are, and a chairman writes one answer from the best of them.
+              </p>
+              {!me.has_key && (
+                <p className="notice"><Icon name="alert" size={14} /> No OpenRouter key is set. Add <code>OPENROUTER_API_KEY</code> and restart, or run <code>quorum serve --demo</code>.</p>
+              )}
+              <div className="examples">
+                {EXAMPLES.map((q) => (
+                  <button key={q} type="button" className="example" onClick={() => ask(q)} disabled={!me.has_key}>{q}</button>
+                ))}
+              </div>
+            </section>
+          ) : (
+            <div className="thread">
+              {turns.map((t) => <Turn key={t.id} turn={t} />)}
+              <div ref={bottom} />
+            </div>
+          )}
+        </div>
+
+        {error && <p className="notice bad floating"><Icon name="alert" size={14} /> {error}</p>}
+        <Composer onAsk={ask} busy={busy} disabled={!me.has_key}
+          placeholder={turns.length ? 'Ask a follow-up…' : 'Ask the council anything…'} />
+      </main>
+      {showSettings && <Settings onClose={() => setShowSettings(false)} onSaved={setSettings} />}
+    </div>
+  );
+}
