@@ -43,6 +43,8 @@ Every member is `provider/model`, and Quorum's router sends each call straight t
 
 Keys saved in the app stay in Quorum's data folder, readable by your user account only. The app never sends them back to the browser. It only knows whether each provider is ready.
 
+Step-by-step setup for each provider is in the app (the **?** next to Settings) and in [docs/connecting-providers.md](docs/connecting-providers.md). That page also covers the plan for signing in with your account instead of pasting a key.
+
 ## Quick start
 
 ```sh

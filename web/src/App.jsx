@@ -6,6 +6,7 @@ import Composer from './components/Composer.jsx';
 import { speak } from './speaker.js';
 import Lock from './components/Lock.jsx';
 import Settings from './components/Settings.jsx';
+import Help from './components/Help.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import Turn from './components/Turn.jsx';
 
@@ -38,6 +39,7 @@ export default function App() {
   const [title, setTitle] = useState('');
   const [turns, setTurns] = useState([]);
   const [showSettings, setShowSettings] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
   const [menu, setMenu] = useState(false);
   const [error, setError] = useState('');
   const [voice, setVoice] = useState(null);
@@ -145,7 +147,7 @@ export default function App() {
     {sky}
     <div className="app">
       <Sidebar conversations={conversations} currentId={currentId} onSelect={open} onNew={() => open(null)}
-        onDelete={remove} onSettings={() => setShowSettings(true)} demo={me.demo} open={menu} onClose={() => setMenu(false)} />
+        onDelete={remove} onSettings={() => setShowSettings(true)} onHelp={() => { setShowSettings(false); setShowHelp(true); }} demo={me.demo} open={menu} onClose={() => setMenu(false)} />
       <main className="main">
         <header className="topline">
           <button type="button" className="icon-btn only-narrow" onClick={() => setMenu(true)} aria-label="Open menu"><Icon name="menu" /></button>
@@ -164,7 +166,7 @@ export default function App() {
                   : <>{settings ? settings.council.length : 'Several'} models answer independently, review each other's answers without knowing whose they are, and a chairman writes one answer from the best of them.</>}
               </p>
               {!me.ready && (
-                <p className="notice"><Icon name="alert" size={14} /> No provider is ready yet. Add a key in <button type="button" className="link" onClick={() => setShowSettings(true)}>Settings → Providers</button>, or start Ollama for local models.</p>
+                <p className="notice"><Icon name="alert" size={14} /> No provider is ready yet. <button type="button" className="link" onClick={() => setShowHelp(true)}>See how to connect one</button>: a key for Claude, GPT or Gemini, or Ollama for local models.</p>
               )}
               <div className="examples">
                 {EXAMPLES.map(([kind, q]) => (
@@ -188,7 +190,8 @@ export default function App() {
         <Composer onAsk={ask} busy={busy} disabled={false} accept={me.accept} maxFiles={me.max_files} maxMb={me.max_mb}
           placeholder={turns.length ? 'Ask a follow-up…' : 'Ask anything…'} />
       </main>
-      {showSettings && <Settings onClose={() => { setShowSettings(false); api.me().then(setMe).catch(() => {}); api.voice().then(setVoice).catch(() => {}); }} onSaved={setSettings} />}
+      {showSettings && <Settings onClose={() => { setShowSettings(false); api.me().then(setMe).catch(() => {}); api.voice().then(setVoice).catch(() => {}); }} onSaved={setSettings} onHelp={() => { setShowSettings(false); setShowHelp(true); }} />}
+      {showHelp && <Help onClose={() => setShowHelp(false)} onSettings={() => { setShowHelp(false); setShowSettings(true); }} />}
     </div>
     </>
   );

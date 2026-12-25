@@ -15,7 +15,7 @@ function group(iso) {
   return days <= 0 ? 'Today' : days === 1 ? 'Yesterday' : days < 7 ? 'This week' : 'Earlier';
 }
 
-export default function Sidebar({ conversations, currentId, onSelect, onNew, onDelete, onSettings, demo, open, onClose }) {
+export default function Sidebar({ conversations, currentId, onSelect, onNew, onDelete, onSettings, onHelp, demo, open, onClose }) {
   const [q, setQ] = useState('');
   const groups = useMemo(() => {
     const out = [];
@@ -63,7 +63,10 @@ export default function Sidebar({ conversations, currentId, onSelect, onNew, onD
           </div>
         ))}
       </nav>
-      <button type="button" className="btn ghost wide" onClick={onSettings}><Icon name="gear" /> Settings</button>
+      <div className="side-foot">
+        <button type="button" className="btn ghost wide" onClick={onSettings}><Icon name="gear" /> Settings</button>
+        <button type="button" className="btn ghost" onClick={onHelp} aria-label="Help: connecting models" title="Help: connecting models"><Icon name="help" /></button>
+      </div>
     </aside>
   );
 }

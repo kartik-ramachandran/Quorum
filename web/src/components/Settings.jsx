@@ -42,7 +42,7 @@ function Providers({ providers, onChange }) {
   );
 }
 
-export default function Settings({ onClose, onSaved }) {
+export default function Settings({ onClose, onSaved, onHelp }) {
   const [s, setS] = useState(null);
   const [models, setModels] = useState([]);
   const [providers, setProviders] = useState([]);
@@ -161,7 +161,7 @@ export default function Settings({ onClose, onSaved }) {
         )}
         <p className="muted small">Model ids start with their provider: <code>anthropic/</code>, <code>openai/</code>, <code>google/</code>, <code>ollama/</code>, or an endpoint below.</p>
 
-        <h3 className="section-title">Providers</h3>
+        <h3 className="section-title with-link">Providers {onHelp && <button type="button" className="link" onClick={onHelp}><Icon name="help" size={14} /> How to get keys</button>}</h3>
         <Providers providers={providers} onChange={setProviders} />
         <label className="field-label" htmlFor="ollama">Ollama address</label>
         <input id="ollama" value={s.ollama_url} onChange={(e) => set({ ollama_url: e.target.value })} />
@@ -179,9 +179,10 @@ export default function Settings({ onClose, onSaved }) {
             ))}
           </ul>
         )}
-        <div className="add-row">
+        <div className="add-row endpoint-row">
           <input value={endpoint.name} placeholder="name, e.g. lab" onChange={(e) => setEndpoint({ ...endpoint, name: e.target.value })} aria-label="Endpoint name" />
           <input value={endpoint.base_url} placeholder="http://127.0.0.1:1234/v1" onChange={(e) => setEndpoint({ ...endpoint, base_url: e.target.value })} aria-label="Endpoint address" />
+          <input value={endpoint.key_env} placeholder="key variable (optional)" onChange={(e) => setEndpoint({ ...endpoint, key_env: e.target.value })} aria-label="Environment variable holding its key" />
           <button type="button" className="btn" onClick={addEndpoint} disabled={!endpoint.name.trim() || !endpoint.base_url.trim()}>Add</button>
         </div>
 
