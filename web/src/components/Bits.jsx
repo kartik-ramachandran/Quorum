@@ -60,6 +60,8 @@ export function Icon({ name, size = 16 }) {
     brain: 'M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.9.7A2.5 2.5 0 0 1 4.6 17a2.5 2.5 0 0 1-1-4.3A2.5 2.5 0 0 1 4.6 8 2.5 2.5 0 0 1 7.1 4.6 2.5 2.5 0 0 1 9.5 2zM14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.9.7 2.5 2.5 0 0 0 2.5-3.2 2.5 2.5 0 0 0 1-4.3 2.5 2.5 0 0 0-1-4.7 2.5 2.5 0 0 0-2.5-3.4A2.5 2.5 0 0 0 14.5 2z',
     lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
     menu: 'M3 6h18M3 12h18M3 18h18',
+    search: 'M21 21l-4.3-4.3M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0z',
+    go: 'M7 17 17 7M8 7h9v9',
   };
   return (
     <svg className="icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"

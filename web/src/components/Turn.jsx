@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Icon, Markdown, ModelDot, ModelName, Spinner } from './Bits.jsx';
 import { money, shortName } from '../turnState.js';
+import Orbit from './Orbit.jsx';
 
 const STAGES = {
   orchestrated: [['plan', 'Deciding'], ['answers', 'Consulting'], ['reviews', 'Peer review'], ['verdict', 'Answer']],
@@ -120,9 +121,9 @@ function waiting(turn) {
 
 function Verdict({ turn }) {
   const v = turn.verdict;
-  if (!v) return <div className="verdict waiting"><Spinner /><span>{waiting(turn)}</span></div>;
+  if (!v) return null;
   return (
-    <div className={`verdict ${v.fallback ? 'fallback' : ''}`}>
+    <div className={`verdict resolve ${v.fallback ? 'fallback' : ''}`}>
       <div className="verdict-head">
         <span className="eyebrow">{v.fallback ? 'Top-ranked answer' : turn.mode === 'orchestrated' ? 'The answer' : "The team's answer"}</span>
         <span className="by">by <ModelName model={v.served_by || v.model} strong />{v.served_by ? ' (fallback)' : ''}</span>
@@ -134,7 +135,7 @@ function Verdict({ turn }) {
   );
 }
 
-export default function Turn({ turn }) {
+export default function Turn({ turn, team = [] }) {
   const [open, setOpen] = useState(false);
   const okAnswers = turn.answers.filter((a) => a.ok);
   const failed = turn.status === 'failed' && !turn.verdict;
@@ -147,9 +148,15 @@ export default function Turn({ turn }) {
   return (
     <article className="turn">
       <div className="question"><Markdown>{turn.question}</Markdown></div>
-      <section className="council-card">
-        <Tracker turn={turn} />
-        {turn.mode === 'orchestrated' && <Plan plan={turn.plan} />}
+      <section className={`council-card spot${turn.status === 'running' ? ' live' : ''}`}>
+        <div className="card-head">
+          <Orbit turn={turn} team={team} size={200} />
+          <div className="card-side">
+            <Tracker turn={turn} />
+            {turn.mode === 'orchestrated' && <Plan plan={turn.plan} />}
+            {turn.status === 'running' && !turn.verdict && <div className="verdict waiting"><Spinner /><span>{waiting(turn)}</span></div>}
+          </div>
+        </div>
         {failed ? (
           <div className="verdict failed"><Icon name="alert" /> {turn.error || 'No answer could be written.'}</div>
         ) : turn.status === 'interrupted' && !turn.verdict ? (

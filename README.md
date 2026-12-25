@@ -4,6 +4,8 @@
 
 **Appoint one AI model as your orchestrator and give it a team. For every question, it decides whether to answer alone or which team members to consult, gives each its own task, has them review each other anonymously when that helps, and writes one answer from what they found.**
 
+<p align="center"><img src="docs/home.png" alt="Quorum's home screen: the live orbit of your team around the orchestrator, and example questions" width="100%"></p>
+
 <p align="center"><img src="docs/verdict.png" alt="Quorum: the orchestrator's plan for a question, round by round, then the answer and the peer-review standings" width="100%"></p>
 
 ## How a question is answered

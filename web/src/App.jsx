@@ -3,16 +3,32 @@ import { api, listen } from './api.js';
 import { applyEvent, emptyTurn } from './turnState.js';
 import { Icon, ModelName, Logo } from './components/Bits.jsx';
 import Composer from './components/Composer.jsx';
+import Orbit from './components/Orbit.jsx';
 import Lock from './components/Lock.jsx';
 import Settings from './components/Settings.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import Turn from './components/Turn.jsx';
 
 const EXAMPLES = [
-  'Should a five-person startup use microservices or a monolith? Be specific.',
-  'What are the strongest arguments for and against a four-day work week?',
-  'Explain how HTTPS keeps a password safe, step by step, for a smart teenager.',
+  ['Decide', 'Should a five-person startup use microservices or a monolith? Be specific.'],
+  ['Debate', 'What are the strongest arguments for and against a four-day work week?'],
+  ['Explain', 'Explain how HTTPS keeps a password safe, step by step, for a smart teenager.'],
 ];
+
+// A soft light that follows the pointer across cards marked .spot.
+function useSpotlight() {
+  useEffect(() => {
+    const move = (e) => {
+      const el = e.target instanceof Element ? e.target.closest('.spot') : null;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      el.style.setProperty('--my', `${e.clientY - r.top}px`);
+    };
+    window.addEventListener('pointermove', move, { passive: true });
+    return () => window.removeEventListener('pointermove', move);
+  }, []);
+}
 
 export default function App() {
   const [me, setMe] = useState(undefined);          // undefined: loading; null: locked
@@ -27,6 +43,8 @@ export default function App() {
   const stops = useRef(new Map());
   const bottom = useRef(null);
   const busy = turns.some((t) => t.status === 'running');
+  useSpotlight();
+  const team = settings ? settings.council : [];
 
   const refreshList = useCallback(() => api.conversations().then(setConversations).catch(() => {}), []);
 
@@ -110,11 +128,14 @@ export default function App() {
     refreshList();
   };
 
-  if (me === undefined) return <div className="boot"><Logo size={48} /></div>;
-  if (me === null) return <Lock onUnlocked={boot} />;
-  if (me.error) return <div className="boot"><p className="notice bad">{me.error}</p></div>;
+  const sky = <div className="aurora" aria-hidden="true"><i /><i /><i /></div>;
+  if (me === undefined) return <>{sky}<div className="boot"><Logo size={48} /></div></>;
+  if (me === null) return <>{sky}<Lock onUnlocked={boot} /></>;
+  if (me.error) return <>{sky}<div className="boot"><p className="notice bad">{me.error}</p></div></>;
 
   return (
+    <>
+    {sky}
     <div className="app">
       <Sidebar conversations={conversations} currentId={currentId} onSelect={open} onNew={() => open(null)}
         onDelete={remove} onSettings={() => setShowSettings(true)} demo={me.demo} open={menu} onClose={() => setMenu(false)} />
@@ -132,9 +153,9 @@ export default function App() {
         <div className="scroll">
           {turns.length === 0 ? (
             <section className="hero">
-              <Logo size={120} className="hero-logo" />
-              <h2>Ask Quorum.</h2>
-              <p className="muted">
+              <Orbit idle team={team.length ? team : ['a/one', 'b/two', 'c/three']} size={360} />
+              <h2>Ask <span className="shine">Quorum.</span></h2>
+              <p>
                 {settings && settings.mode === 'orchestrated'
                   ? <>Your orchestrator, <b>{settings.chairman.split('/').pop()}</b>, decides how to answer: alone, or by consulting the right members of a team of {settings.council.length}, giving each its own task, and having them review each other.</>
                   : <>{settings ? settings.council.length : 'Several'} models answer independently, review each other's answers without knowing whose they are, and a chairman writes one answer from the best of them.</>}
@@ -143,14 +164,18 @@ export default function App() {
                 <p className="notice"><Icon name="alert" size={14} /> No provider is ready yet. Add a key in <button type="button" className="link" onClick={() => setShowSettings(true)}>Settings → Providers</button>, or start Ollama for local models.</p>
               )}
               <div className="examples">
-                {EXAMPLES.map((q) => (
-                  <button key={q} type="button" className="example" onClick={() => ask(q)}>{q}</button>
+                {EXAMPLES.map(([kind, q]) => (
+                  <button key={q} type="button" className="example spot" onClick={() => ask(q)}>
+                    <span className="ex-kind">{kind}</span>
+                    <span>{q}</span>
+                    <span className="ex-go"><Icon name="go" size={16} /></span>
+                  </button>
                 ))}
               </div>
             </section>
           ) : (
-            <div className="thread">
-              {turns.map((t) => <Turn key={t.id} turn={t} />)}
+            <div className="thread" key={currentId || 'new'}>
+              {turns.map((t) => <Turn key={t.id} turn={t} team={team} />)}
               <div ref={bottom} />
             </div>
           )}
@@ -162,5 +187,6 @@ export default function App() {
       </main>
       {showSettings && <Settings onClose={() => { setShowSettings(false); api.me().then(setMe).catch(() => {}); }} onSaved={setSettings} />}
     </div>
+    </>
   );
 }
