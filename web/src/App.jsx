@@ -3,7 +3,6 @@ import { api, listen } from './api.js';
 import { applyEvent, emptyTurn } from './turnState.js';
 import { Icon, ModelName, Logo } from './components/Bits.jsx';
 import Composer from './components/Composer.jsx';
-import Orbit from './components/Orbit.jsx';
 import { speak } from './speaker.js';
 import Lock from './components/Lock.jsx';
 import Settings from './components/Settings.jsx';
@@ -161,7 +160,7 @@ export default function App() {
         <div className="scroll">
           {turns.length === 0 ? (
             <section className="hero">
-              <Orbit idle team={team.length ? team : ['a/one', 'b/two', 'c/three']} size={360} />
+              <Logo size={92} className="hero-logo" />
               <h2>Ask <span className="shine">Quorum.</span></h2>
               <p>
                 {settings && settings.mode === 'orchestrated'

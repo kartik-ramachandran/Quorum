@@ -1,24 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs>
-  <linearGradient id="q-ring" x1="70" y1="90" x2="450" y2="440" gradientUnits="userSpaceOnUse">
-    <stop offset="0" stop-color="#8f7dff"/><stop offset=".55" stop-color="#ff5fb3"/><stop offset="1" stop-color="#ffc76b"/>
-  </linearGradient>
-  <radialGradient id="q-core" cx="50%" cy="42%" r="60%">
-    <stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#d8d0ff"/><stop offset="1" stop-color="#7c6cff"/>
-  </radialGradient>
-  <radialGradient id="q-spark" cx="50%" cy="50%" r="50%">
-    <stop offset="0" stop-color="#fff8e6"/><stop offset=".5" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff9f4a" stop-opacity="0"/>
-  </radialGradient>
-  <radialGradient id="q-halo" cx="50%" cy="50%" r="50%">
-    <stop offset="0" stop-color="#8f7dff" stop-opacity=".55"/><stop offset="1" stop-color="#8f7dff" stop-opacity="0"/>
-  </radialGradient>
-  <filter id="q-glow" x="-40%" y="-40%" width="180%" height="180%">
-    <feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-  </filter>
-
-  <linearGradient id="q-bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
-    <stop offset="0" stop-color="#1b1446"/><stop offset="1" stop-color="#0b0920"/>
-  </linearGradient>
-  <radialGradient id="q-bg-glow" cx="30%" cy="22%" r="75%">
-    <stop offset="0" stop-color="#5b4bdb" stop-opacity=".45"/><stop offset="1" stop-color="#5b4bdb" stop-opacity="0"/>
-  </radialGradient>
-</defs><rect width="512" height="512" rx="118" fill="url(#q-bg)"/><path d="M325.5,386.7 A148.0,148.0 0 1 1 386.7,325.5" fill="none" stroke="url(#q-ring)" stroke-width="44" stroke-linecap="round"/><path d="M336.6,336.6 Q372.8,390.3 418.0,418.0" fill="none" stroke="url(#q-ring)" stroke-width="44" stroke-linecap="round"/><circle cx="256.0" cy="256.0" r="52" fill="url(#q-core)"/><circle cx="418.0" cy="418.0" r="22" fill="#fff1d2"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="q-tile" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#312e81"/>
+  </linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#q-tile)"/><rect x="1" y="1" width="510" height="510" rx="115" fill="none" stroke="#ffffff" stroke-opacity=".12" stroke-width="2"/><path d="M118.0,250.0 a132.0,132.0 0 1 0 264.0,0 a132.0,132.0 0 1 0 -264.0,0" fill="none" stroke="#ffffff" stroke-width="62" stroke-linecap="round"/><path d="M319.3,319.3 L378.7,378.7" fill="none" stroke="#ffffff" stroke-width="62" stroke-linecap="round"/></svg>

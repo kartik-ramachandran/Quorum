@@ -1,9 +1,9 @@
 import { shortName } from '../turnState.js';
 import { hue } from './Bits.jsx';
 
-// The live orbit: the logo come alive. The core is the orchestrator, the ring is the team. While a question
-// runs, pulses stream out to the members being consulted, each node lights up as it thinks and settles when
-// it answers, arcs flow between members during peer review, and the answer sparks out along the tail.
+// The live orbit: the orchestrator at the centre, the team on the ring. While a question runs, a line flows
+// to each member being consulted, the member's node pulses while it thinks and settles when it answers, and
+// arcs flow between members during peer review.
 const C = 200;
 const R = 132;
 
@@ -14,9 +14,7 @@ function at(deg, r = R) {
 
 // Members sit round the ring, leaving the lower right open for the tail (as in the logo).
 function angles(n) {
-  if (n <= 1) return [-90];
-  const start = 100, span = 290;
-  return Array.from({ length: n }, (_, i) => start + (span * i) / (n - 1));
+  return Array.from({ length: Math.max(n, 1) }, (_, i) => -90 + (360 * i) / Math.max(n, 1));
 }
 
 export function memberStates(turn, team) {
@@ -50,36 +48,12 @@ export default function Orbit({ turn, team, size = 220, idle = false, label = tr
   const thinking = stage === 'plan' || stage === 'verdict';
   const answered = !idle && !!turn.verdict;
   const reviewing = models.filter((m) => state[m] === 'reviewing' || (stage === 'reviews' && state[m] === 'answered' && turn.members.includes(m)));
-  const [tx, ty] = at(42, R - 26);
-  const tail = `M${tx},${ty} Q${at(46, R + 26).join(',')} 348,348`;
 
   return (
-    <svg className={`orbit stage-${stage}${idle ? ' idle' : ''}`} width={size} height={size} viewBox="0 0 400 400" role="img"
+    <svg className={`orbit stage-${stage}${idle ? ' idle' : ''}`} width={size} height={size} viewBox="-80 -10 560 420" role="img"
       aria-label={idle ? 'Your team' : `Progress: ${stage}`}>
-      <defs>
-        <linearGradient id="o-ring" x1="40" y1="60" x2="370" y2="370" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#8f7dff" /><stop offset=".55" stopColor="#ff5fb3" /><stop offset="1" stopColor="#ffc76b" />
-        </linearGradient>
-        <radialGradient id="o-core" cx="50%" cy="42%" r="60%">
-          <stop offset="0" stopColor="#ffffff" /><stop offset=".45" stopColor="#d8d0ff" /><stop offset="1" stopColor="#7c6cff" />
-        </radialGradient>
-        <radialGradient id="o-halo" cx="50%" cy="50%" r="50%">
-          <stop offset="0" stopColor="#8f7dff" stopOpacity=".55" /><stop offset="1" stopColor="#8f7dff" stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id="o-spark" cx="50%" cy="50%" r="50%">
-          <stop offset="0" stopColor="#fff8e6" /><stop offset=".5" stopColor="#ffd27a" /><stop offset="1" stopColor="#ff9f4a" stopOpacity="0" />
-        </radialGradient>
-        <filter id="o-glow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="7" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
-        </filter>
-      </defs>
 
-      <circle cx={C} cy={C} r={R + 44} className="o-field" />
-      <g className="o-spin">
-        <path d={`M${at(60).join(',')} A${R},${R} 0 1 1 ${at(28 + 360).join(',')}`} className="o-ring" stroke="url(#o-ring)" filter="url(#o-glow)" />
-      </g>
-      <path d={tail} className={`o-tail${answered ? ' on' : ''}`} stroke="url(#o-ring)" />
-
+      <circle cx={C} cy={C} r={R} className="o-ring" />
       {/* the orchestrator's lines to each member */}
       {models.map((m) => {
         const [x, y] = pos[m];
@@ -92,9 +66,8 @@ export default function Orbit({ turn, team, size = 220, idle = false, label = tr
         return <path key={`r-${a}-${b}`} d={`M${x1},${y1} Q${C},${C} ${x2},${y2}`} className="o-review" />;
       }))}
 
-      <circle cx={C} cy={C} r="78" fill="url(#o-halo)" className={`o-halo${thinking ? ' busy' : ''}`} />
-      <circle cx={C} cy={C} r="30" fill="url(#o-core)" filter="url(#o-glow)" className={`o-core${thinking ? ' busy' : ''}`} />
-
+      <circle cx={C} cy={C} r="34" className={`o-core-ring${thinking ? ' busy' : ''}`} />
+      <circle cx={C} cy={C} r="22" className={`o-core${answered ? ' done' : ''}`} />
       {models.map((m) => {
         const [x, y] = pos[m];
         const s = state[m];
@@ -109,8 +82,6 @@ export default function Orbit({ turn, team, size = 220, idle = false, label = tr
         );
       })}
 
-      <circle cx="348" cy="348" r="34" fill="url(#o-spark)" className={`o-spark${answered ? ' on' : ''}`} />
-      <circle cx="348" cy="348" r="9" className={`o-spark-dot${answered ? ' on' : ''}`} />
     </svg>
   );
 }
