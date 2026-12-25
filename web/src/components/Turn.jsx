@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { onSpeaking, speak, stop } from '../speaker.js';
+import { size } from './Composer.jsx';
 import { Icon, Markdown, ModelDot, ModelName, Spinner } from './Bits.jsx';
 import { money, shortName } from '../turnState.js';
 import Orbit from './Orbit.jsx';
@@ -119,14 +121,32 @@ function waiting(turn) {
   }
 }
 
-function Verdict({ turn }) {
+function Listen({ id, text, voice }) {
+  const [speaking, setSpeaking] = useState(null);
+  const [error, setError] = useState('');
+  useEffect(() => onSpeaking(setSpeaking), []);
+  if (!voice || !voice.ready) return null;
+  const on = speaking === id;
+  return (
+    <>
+      <button type="button" className={`listen${on ? ' on' : ''}`} onClick={() => { setError(''); if (on) stop(); else speak(id, text, setError); }}
+        aria-pressed={on} aria-label={on ? 'Stop reading aloud' : 'Read the answer aloud'}>
+        <Icon name={on ? 'stop' : 'speaker'} size={14} />{on ? 'Stop' : 'Listen'}
+        {on && <span className="eq" aria-hidden="true"><i /><i /><i /><i /></span>}
+      </button>
+      {error && <span className="listen-error">{error}</span>}
+    </>
+  );
+}
+
+function Verdict({ turn, voice }) {
   const v = turn.verdict;
   if (!v) return null;
   return (
     <div className={`verdict resolve ${v.fallback ? 'fallback' : ''}`}>
       <div className="verdict-head">
         <span className="eyebrow">{v.fallback ? 'Top-ranked answer' : turn.mode === 'orchestrated' ? 'The answer' : "The team's answer"}</span>
-        <span className="by">by <ModelName model={v.served_by || v.model} strong />{v.served_by ? ' (fallback)' : ''}</span>
+        <span className="by"><Listen id={turn.id} text={v.content} voice={voice} />by <ModelName model={v.served_by || v.model} strong />{v.served_by ? ' (fallback)' : ''}</span>
       </div>
       {v.fallback && <p className="notice"><Icon name="alert" size={14} /> The {turn.mode === 'orchestrated' ? 'orchestrator' : 'chairman'} couldn't write it ({v.error}). This is the best-ranked answer.</p>}
       <Markdown>{v.content}</Markdown>
@@ -135,7 +155,7 @@ function Verdict({ turn }) {
   );
 }
 
-export default function Turn({ turn, team = [] }) {
+export default function Turn({ turn, team = [], voice = null }) {
   const [open, setOpen] = useState(false);
   const okAnswers = turn.answers.filter((a) => a.ok);
   const failed = turn.status === 'failed' && !turn.verdict;
@@ -147,7 +167,16 @@ export default function Turn({ turn, team = [] }) {
 
   return (
     <article className="turn">
-      <div className="question"><Markdown>{turn.question}</Markdown></div>
+      <div className="question">
+        <Markdown>{turn.question}</Markdown>
+        {turn.attachments.length > 0 && (
+          <ul className="q-attachments">
+            {turn.attachments.map((a) => (
+              <li key={a.name}><Icon name="doc" size={13} />{a.name}<span>{a.kind === 'pdf' ? 'PDF' : a.kind === 'word' ? 'Word' : 'text'} · {size(a.bytes)}{a.truncated ? ' · first part' : ''}</span></li>
+            ))}
+          </ul>
+        )}
+      </div>
       <section className={`council-card spot${turn.status === 'running' ? ' live' : ''}`}>
         <div className="card-head">
           <Orbit turn={turn} team={team} size={200} />
@@ -162,7 +191,7 @@ export default function Turn({ turn, team = [] }) {
         ) : turn.status === 'interrupted' && !turn.verdict ? (
           <div className="verdict failed"><Icon name="alert" /> This turn was cut off when Quorum restarted. Ask again to get an answer.</div>
         ) : (
-          <Verdict turn={turn} />
+          <Verdict turn={turn} voice={voice} />
         )}
 
         <Standings standings={turn.standings} counted={turn.reviews.filter((r) => r.ok && r.readable).length} total={turn.reviews.length} />

@@ -78,6 +78,9 @@ class Settings(BaseModel):
     timeout_s: float = Field(180, ge=10, le=900)
     claude_effort: Literal["low", "medium", "high", "xhigh", "max"] = "high"
     ollama_url: str = "http://127.0.0.1:11434"
+    voice: str = Field("af_heart", pattern=r"^[a-z]{2}_[a-z]{2,20}$")   # Kokoro voice for reading answers aloud
+    voice_speed: float = Field(1.0, ge=0.6, le=1.6)
+    speak_answers: bool = False           # read each new answer aloud as it arrives
     endpoints: list[Endpoint] = Field(default_factory=list, max_length=8)
 
     @field_validator("council")

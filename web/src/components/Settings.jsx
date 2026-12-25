@@ -46,6 +46,7 @@ export default function Settings({ onClose, onSaved }) {
   const [s, setS] = useState(null);
   const [models, setModels] = useState([]);
   const [providers, setProviders] = useState([]);
+  const [voice, setVoice] = useState(null);
   const [theme, setTheme] = useState(() => (document.documentElement.classList.contains('dark') ? 'dark' : 'light'));
   const [endpoint, setEndpoint] = useState({ name: '', base_url: '', key_env: '' });
   const [error, setError] = useState('');
@@ -55,7 +56,15 @@ export default function Settings({ onClose, onSaved }) {
     api.settings().then(setS).catch((e) => setError(e.message));
     api.models().then((r) => setModels(r.models || [])).catch(() => {});
     api.providers().then((r) => setProviders(r.providers || [])).catch(() => {});
+    api.voice().then(setVoice).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    // while the voice downloads, show its progress
+    if (!voice || !voice.downloading) return undefined;
+    const t = setTimeout(() => api.voice().then(setVoice).catch(() => {}), 700);
+    return () => clearTimeout(t);
+  }, [voice]);
 
   useEffect(() => {
     const esc = (e) => e.key === 'Escape' && onClose();
@@ -181,6 +190,49 @@ export default function Settings({ onClose, onSaved }) {
           <input value={endpoint.base_url} placeholder="http://127.0.0.1:1234/v1" onChange={(e) => setEndpoint({ ...endpoint, base_url: e.target.value })} aria-label="Endpoint address" />
           <button type="button" className="btn" onClick={addEndpoint} disabled={!endpoint.name.trim() || !endpoint.base_url.trim()}>Add</button>
         </div>
+
+        <h3 className="section-title">Voice</h3>
+        {voice && (
+          <div className="voice-card">
+            {!voice.runtime ? (
+              <p className="muted small">Quorum reads answers aloud with Kokoro, an open voice model that runs on this computer. Install it first: <code>pip install "quorum-council[voice]"</code>, then restart.</p>
+            ) : !voice.downloaded ? (
+              <>
+                <p className="muted small">Answers can be read aloud by Kokoro, on this computer: nothing is sent anywhere. The voice is a one-time download of about {voice.size_mb} MB.</p>
+                {voice.downloading ? (
+                  <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((voice.done / voice.total) * 100)}>
+                    <span style={{ width: `${Math.max(3, (voice.done / voice.total) * 100)}%` }} />
+                    <em>{Math.round((voice.done / voice.total) * 100)}%</em>
+                  </div>
+                ) : (
+                  <button type="button" className="btn primary" onClick={() => api.downloadVoice().then(setVoice)}><Icon name="speaker" /> Download the voice</button>
+                )}
+                {voice.error && <p className="notice bad"><Icon name="alert" size={14} /> {voice.error}</p>}
+              </>
+            ) : (
+              <>
+                <p className="ready-line"><span className="state ready" /> Ready. Kokoro runs on this computer.</p>
+                <label className="field-label">Voice</label>
+                <div className="chips">
+                  {Object.entries(voice.voices).map(([id, label]) => (
+                    <button key={id} type="button" className={s.voice === id ? 'on' : ''} onClick={() => set({ voice: id })} style={{ textTransform: 'none' }}>{label}</button>
+                  ))}
+                </div>
+                <label className="field-label">Speed</label>
+                <div className="chips">
+                  {[[0.85, 'Calm'], [1, 'Natural'], [1.15, 'Brisk'], [1.3, 'Fast']].map(([v, label]) => (
+                    <button key={v} type="button" className={Math.abs(s.voice_speed - v) < 0.01 ? 'on' : ''} onClick={() => set({ voice_speed: v })}>{label}</button>
+                  ))}
+                </div>
+                <label className="toggle">
+                  <input type="checkbox" checked={s.speak_answers} onChange={(e) => set({ speak_answers: e.target.checked })} />
+                  <span>Read new answers aloud</span>
+                  <span className="muted small">Every answer gets a Listen button either way.</span>
+                </label>
+              </>
+            )}
+          </div>
+        )}
 
         <h3 className="section-title">Appearance</h3>
         <div className="chips" role="radiogroup" aria-label="Appearance">

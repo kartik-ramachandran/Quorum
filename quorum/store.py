@@ -36,6 +36,9 @@ class Store:
         self._db.execute("PRAGMA foreign_keys = ON")
         self._db.execute("PRAGMA journal_mode = WAL")
         self._db.executescript(SCHEMA)
+        columns = {r[1] for r in self._db.execute("PRAGMA table_info(turns)")}
+        if "attachments" not in columns:   # added with attached documents
+            self._db.execute("ALTER TABLE turns ADD COLUMN attachments TEXT NOT NULL DEFAULT '[]'")
 
     @contextmanager
     def tx(self) -> Iterator[sqlite3.Connection]:
@@ -83,12 +86,15 @@ class Store:
 
     # turns ----------------------------------------------------------------------------------------
     @staticmethod
-    def _turn(row: sqlite3.Row) -> dict[str, Any]:
+    def _turn(row: sqlite3.Row, with_text: bool = False) -> dict[str, Any]:
         item = dict(row)
         item["result"] = json.loads(item["result"] or "{}")
+        docs = json.loads(item.get("attachments") or "[]")
+        # The browser gets names and sizes; only the council itself reads the text.
+        item["attachments"] = docs if with_text else [{k: v for k, v in d.items() if k != "text"} for d in docs]
         return item
 
-    def start_turn(self, cid: str, question: str) -> dict[str, Any] | None:
+    def start_turn(self, cid: str, question: str, attachments: list[dict] | None = None) -> dict[str, Any] | None:
         """A new running turn, or None if the conversation is missing or already has one running."""
         tid, at = str(uuid.uuid4()), now()
         with self.tx() as db:
@@ -97,10 +103,11 @@ class Store:
             if db.execute("SELECT 1 FROM turns WHERE conversation_id = ? AND status = 'running'", (cid,)).fetchone():
                 raise RuntimeError("busy")
             seq = db.execute("SELECT COALESCE(MAX(seq), 0) + 1 FROM turns WHERE conversation_id = ?", (cid,)).fetchone()[0]
-            db.execute("INSERT INTO turns (id, conversation_id, seq, question, status, created_at) VALUES (?, ?, ?, ?, 'running', ?)",
-                       (tid, cid, seq, question, at))
+            db.execute("INSERT INTO turns (id, conversation_id, seq, question, status, created_at, attachments) VALUES (?, ?, ?, ?, 'running', ?, ?)",
+                       (tid, cid, seq, question, at, json.dumps(attachments or [])))
             db.execute("UPDATE conversations SET updated_at = ? WHERE id = ?", (at, cid))
-        return {"id": tid, "conversation_id": cid, "seq": seq, "question": question, "status": "running", "result": {}, "created_at": at}
+        return {"id": tid, "conversation_id": cid, "seq": seq, "question": question, "status": "running", "result": {}, "created_at": at,
+                "attachments": [{k: v for k, v in d.items() if k != "text"} for d in attachments or []]}
 
     def save_turn(self, tid: str, result: dict[str, Any], status: str | None = None) -> None:
         with self.tx() as db:
@@ -115,13 +122,16 @@ class Store:
             row = self._db.execute("SELECT * FROM turns WHERE id = ?", (tid,)).fetchone()
         return self._turn(row) if row else None
 
-    def history(self, cid: str) -> list[dict[str, str]]:
-        """Finished turns as question + the council's answer, oldest first."""
+    def history(self, cid: str) -> list[dict[str, Any]]:
+        """Finished turns, oldest first: the question, its documents (with their text) and the final answer."""
+        with self._lock:
+            rows = self._db.execute("SELECT * FROM turns WHERE conversation_id = ? ORDER BY seq", (cid,)).fetchall()
         out = []
-        for turn in (self.get_conversation(cid) or {}).get("turns", []):
+        for row in rows:
+            turn = self._turn(row, with_text=True)
             verdict = (turn["result"] or {}).get("verdict") or {}
             if turn["status"] == "done" and verdict.get("content"):
-                out.append({"question": turn["question"], "answer": verdict["content"]})
+                out.append({"question": turn["question"], "documents": turn["attachments"], "answer": verdict["content"]})
         return out
 
     def interrupt_running(self) -> int:

@@ -9,7 +9,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, AsyncIterator, Callable
 
-from . import council
+from . import council, prompts
 from .config import Settings
 from .providers import Provider
 from .store import Store
@@ -37,24 +37,26 @@ class Jobs:
         self.jobs: dict[str, Job] = {}
         self.tasks: set[asyncio.Task] = set()
 
-    def start(self, conversation_id: str, question: str) -> dict[str, Any] | None:
+    def start(self, conversation_id: str, question: str, documents: list[dict] | None = None) -> dict[str, Any] | None:
         """Raises RuntimeError('busy') if this conversation already has a turn running."""
         conversation = self.store.get_conversation(conversation_id)
         if conversation is None:
             return None
         first = not conversation["turns"]
-        history = self.store.history(conversation_id)
-        turn = self.store.start_turn(conversation_id, question)
+        # Earlier documents stay part of the conversation, so follow-ups can refer back to them.
+        history = [{"question": prompts.with_documents(h["question"], h["documents"]), "answer": h["answer"]}
+                   for h in self.store.history(conversation_id)]
+        turn = self.store.start_turn(conversation_id, question, documents)
         if turn is None:
             return None
         job = Job(turn["id"], conversation_id)
         self.jobs[turn["id"]] = job
-        task = asyncio.create_task(self._run(job, question, history, first))
+        task = asyncio.create_task(self._run(job, question, prompts.with_documents(question, documents), history, first))
         self.tasks.add(task)
         task.add_done_callback(self.tasks.discard)
         return turn
 
-    async def _run(self, job: Job, question: str, history: list[dict[str, str]], first: bool) -> None:
+    async def _run(self, job: Job, question: str, full_question: str, history: list[dict[str, str]], first: bool) -> None:
         provider, settings = self._provider(), self._settings()
         partial: dict[str, Any] = {"mode": settings.mode, "plan": [], "answers": [], "reviews": [], "standings": [], "verdict": None}
 
@@ -77,7 +79,7 @@ class Jobs:
                 title = await council.make_title(provider, settings, question)
                 self.store.rename(job.conversation_id, title)
                 job.add("title", {"title": title})
-            result = await council.run_turn(provider, settings, history, question, emit)
+            result = await council.run_turn(provider, settings, history, full_question, emit)
             status = "done" if result.get("verdict") else "failed"
             self.store.save_turn(job.turn_id, result, status)
         except Exception as exc:  # noqa: BLE001 - record any failure on the turn rather than lose it

@@ -53,6 +53,9 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("check", help="check each provider in the council: its key, its models, and one tiny live call")
 
+    v = sub.add_parser("voice", help="the Kokoro voice that reads answers aloud")
+    v.add_argument("action", choices=["status", "download"])
+
     k = sub.add_parser("key", help="print the access key (or make a new one)")
     k.add_argument("--rotate", action="store_true", help="replace it: everyone has to unlock again")
 
@@ -60,7 +63,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.home:
         import os
         os.environ["QUORUM_HOME"] = str(args.home)
-    return {"serve": serve, "ask": ask, "check": check, "key": show_key}[args.command](args)
+    return {"serve": serve, "ask": ask, "check": check, "key": show_key, "voice": voice_cmd}[args.command](args)
 
 
 def serve(args: argparse.Namespace) -> int:
@@ -169,6 +172,27 @@ def check(args: argparse.Namespace) -> int:
             await router.aclose()
 
     return asyncio.run(go())
+
+
+def voice_cmd(args: argparse.Namespace) -> int:
+    from .voice import Voice, runtime_available
+
+    v = Voice(home())
+    if not runtime_available():
+        print('The voice runtime isn\'t installed: pip install "quorum-council[voice]"')
+        return 1
+    if args.action == "download":
+        if v.downloaded():
+            print("The voice is already downloaded.")
+            return 0
+        print(f"Downloading Kokoro (about {v.status()['size_mb']} MB) into {v.folder}…")
+        asyncio.run(v.download())
+        if v.progress["error"]:
+            print(v.progress["error"])
+            return 1
+    s = v.status()
+    print("✓ Ready: answers can be read aloud." if s["ready"] else "· Not downloaded yet: run `quorum voice download`.")
+    return 0 if s["ready"] else 1
 
 
 def show_key(args: argparse.Namespace) -> int:

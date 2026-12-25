@@ -4,6 +4,7 @@ import { applyEvent, emptyTurn } from './turnState.js';
 import { Icon, ModelName, Logo } from './components/Bits.jsx';
 import Composer from './components/Composer.jsx';
 import Orbit from './components/Orbit.jsx';
+import { speak } from './speaker.js';
 import Lock from './components/Lock.jsx';
 import Settings from './components/Settings.jsx';
 import Sidebar from './components/Sidebar.jsx';
@@ -40,6 +41,9 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [menu, setMenu] = useState(false);
   const [error, setError] = useState('');
+  const [voice, setVoice] = useState(null);
+  const settingsRef = useRef(null);
+  settingsRef.current = settings;
   const stops = useRef(new Map());
   const bottom = useRef(null);
   const busy = turns.some((t) => t.status === 'running');
@@ -53,6 +57,7 @@ export default function App() {
       const info = await api.me();
       setMe(info);
       setSettings(await api.settings());
+      api.voice().then(setVoice).catch(() => {});
       refreshList();
     } catch (e) {
       setMe(e.status === 401 ? null : { error: e.message });
@@ -69,6 +74,9 @@ export default function App() {
         refreshList();
       }
       setTurns((all) => all.map((t) => (t.id === turnId ? applyEvent(t, kind, data) : t)));
+      if (kind === 'verdict' && data.content && settingsRef.current?.speak_answers) {
+        api.voice().then((v) => { setVoice(v); if (v.ready) speak(turnId, data.content); }).catch(() => {});
+      }
       if (kind === 'end') {
         stops.current.delete(turnId);
         refreshList();
@@ -103,7 +111,7 @@ export default function App() {
 
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [turns.length]);
 
-  const ask = async (question) => {
+  const ask = async (question, files = []) => {
     setError('');
     try {
       let id = currentId;
@@ -113,7 +121,7 @@ export default function App() {
         setCurrentId(id);
         setTitle(conv.title);
       }
-      const turn = await api.ask(id, question);
+      const turn = await api.ask(id, question, files.map((f) => ({ name: f.name, data: f.data })));
       setTurns((all) => [...all, emptyTurn(turn)]);
       follow(turn.id);
       refreshList();
@@ -175,17 +183,17 @@ export default function App() {
             </section>
           ) : (
             <div className="thread" key={currentId || 'new'}>
-              {turns.map((t) => <Turn key={t.id} turn={t} team={team} />)}
+              {turns.map((t) => <Turn key={t.id} turn={t} team={team} voice={voice} />)}
               <div ref={bottom} />
             </div>
           )}
         </div>
 
         {error && <p className="notice bad floating"><Icon name="alert" size={14} /> {error}</p>}
-        <Composer onAsk={ask} busy={busy} disabled={false}
+        <Composer onAsk={ask} busy={busy} disabled={false} accept={me.accept} maxFiles={me.max_files} maxMb={me.max_mb}
           placeholder={turns.length ? 'Ask a follow-up…' : 'Ask anything…'} />
       </main>
-      {showSettings && <Settings onClose={() => { setShowSettings(false); api.me().then(setMe).catch(() => {}); }} onSaved={setSettings} />}
+      {showSettings && <Settings onClose={() => { setShowSettings(false); api.me().then(setMe).catch(() => {}); api.voice().then(setVoice).catch(() => {}); }} onSaved={setSettings} />}
     </div>
     </>
   );

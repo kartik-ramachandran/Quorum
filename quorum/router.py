@@ -278,6 +278,36 @@ class Router:
         return Reply(model=model, content=content, reasoning=thinking or None,
                      usage={"prompt_tokens": float(data.get("prompt_eval_count") or 0), "completion_tokens": float(data.get("eval_count") or 0)})
 
+    # ---- voice messages ----------------------------------------------------------------------------------------
+    async def transcribe(self, audio: bytes, mime: str) -> str:
+        """Speech to text: OpenAI's transcription if there's an OpenAI key, else a Gemini model on the team."""
+        if len(audio) > 25 * 1024 * 1024:
+            raise ProviderError("That recording is longer than Quorum can send (25 MB).")
+        ext = {"audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a", "audio/mpeg": "mp3", "audio/wav": "wav"}.get(mime.split(";")[0], "webm")
+        key = self.keys.get("openai")
+        if key:
+            try:
+                resp = await self._http.post(f"{OPENAI}/audio/transcriptions", headers={"Authorization": f"Bearer {key}"},
+                                             files={"file": (f"voice.{ext}", audio, mime.split(";")[0])}, data={"model": "whisper-1"}, timeout=120)
+            except httpx.HTTPError:
+                raise ProviderError("Couldn't reach OpenAI to transcribe the recording.") from None
+            if resp.status_code == 200:
+                return (resp.json().get("text") or "").strip()
+            raise ProviderError(f"OpenAI couldn't transcribe it ({_error(resp)}).")
+        settings = self._settings()
+        gemini = next((m for m in [settings.chairman, *settings.council] if m.startswith("google/")), None)
+        key = self.keys.get("google")
+        if key and gemini:
+            import base64
+
+            body = {"contents": [{"role": "user", "parts": [
+                {"inline_data": {"mime_type": mime.split(";")[0], "data": base64.b64encode(audio).decode("ascii")}},
+                {"text": "Transcribe this voice message exactly, in the language it's spoken in. Reply with the words only."}]}]}
+            data = await self._post(gemini, f"{GEMINI}/models/{split(gemini)[1]}:generateContent", {"x-goog-api-key": key}, body, 120, "Google")
+            parts = ((data.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
+            return "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
+        raise ProviderError("Voice needs Edge or Chrome (they dictate as you speak), or an OpenAI key, or a Gemini model on your team.")
+
     # ---- what's available ------------------------------------------------------------------------------------
     async def status(self) -> list[dict[str, Any]]:
         """Each provider: is it ready to use, and where its key comes from. Never the key itself."""

@@ -23,6 +23,12 @@ It reads what the members said and decides again, for up to three rounds by defa
 
 <p align="center"><img src="docs/review.png" alt="What the team said: each member's answer with the task it was given, and each peer review with the letters it saw" width="100%"></p>
 
+## Documents and voice
+
+- **Attach documents** to any question with the paperclip, by dropping them on the box, or by pasting. Quorum reads PDF, Word (.docx), text, Markdown, CSV, JSON and source code, up to 5 files of 10 MB each. They're turned into text on this computer, sent to the team fenced as data (never instructions), and stay part of the conversation for follow-ups.
+- **Speak your question** with the microphone. Edge and Chrome type as you talk, using their own speech recognition. Other browsers record a voice message, and Quorum transcribes it with your OpenAI key, or a Gemini model on your team.
+- **Hear the answer.** Every answer has a **Listen** button, and **Settings → Voice** can read new answers aloud. The voice is [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), an open model (Apache 2.0) that runs on this computer, so nothing you hear was sent anywhere. Install it with `pip install "quorum-council[voice]"`. Then download the voice once (about 120 MB) in Settings, or with `quorum voice download`.
+
 ## Providers: no middleman
 
 Every member is `provider/model`, and Quorum's router sends each call straight to that provider with your own key:

@@ -25,17 +25,19 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import __version__
+from . import documents
 from .config import Keys, Settings, load_settings, save_settings, write_atomic
 from .jobs import Jobs
 from .providers import Demo, Provider
 from .router import Router
+from .voice import Voice
 from .store import Store
 
 STATIC = Path(__file__).with_name("static")
 COOKIE = "quorum_key"
 SECURITY_HEADERS = {
     "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
-                               "connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+                               "connect-src 'self'; font-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
     "X-Frame-Options": "DENY",
@@ -58,12 +60,29 @@ def access_key(folder: Path, rotate: bool = False) -> str:
     return key
 
 
+class Upload(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    data: str = Field(min_length=1, max_length=14_500_000)   # base64; about 10 MB once decoded
+
+
 class Question(BaseModel):
-    question: str = Field(min_length=1, max_length=20000)
+    question: str = Field("", max_length=20000)
+    attachments: list[Upload] = Field(default_factory=list, max_length=documents.MAX_FILES)
+
+
+class Recording(BaseModel):
+    audio: str = Field(min_length=1, max_length=36_000_000)  # base64; about 25 MB
+    mime: str = Field("audio/webm", max_length=100)
 
 
 class Rename(BaseModel):
     title: str = Field(min_length=1, max_length=120)
+
+
+class Speech(BaseModel):
+    text: str = Field(min_length=1, max_length=20000)
+    voice: str | None = Field(None, max_length=40)
+    speed: float | None = Field(None, ge=0.6, le=1.6)
 
 
 class Unlock(BaseModel):
@@ -84,6 +103,7 @@ def create_app(folder: Path, *, demo: bool = False, provider: Provider | None = 
     store = Store(folder / "quorum.db")
     key = access_key(folder)
     keys = Keys(folder)
+    voice = Voice(folder)
     state: dict[str, Any] = {"settings": load_settings(folder), "provider": provider}
 
     def get_provider() -> Provider:
@@ -159,7 +179,8 @@ def create_app(folder: Path, *, demo: bool = False, provider: Provider | None = 
     @app.get("/api/me")
     async def me():
         providers = await get_provider().status()
-        return {"version": __version__, "demo": demo, "ready": any(p["ready"] for p in providers)}
+        return {"version": __version__, "demo": demo, "ready": any(p["ready"] for p in providers),
+                "accept": documents.ACCEPT, "max_files": documents.MAX_FILES, "max_mb": documents.MAX_BYTES // (1024 * 1024)}
 
     @app.get("/api/providers")
     async def providers():
@@ -230,13 +251,62 @@ def create_app(folder: Path, *, demo: bool = False, provider: Provider | None = 
         unknown = state["settings"].unknown_providers()
         if unknown:
             raise HTTPException(400, f"No provider for {', '.join(unknown)}: fix the team in Settings.")
+        question = body.question.strip()
+        if not question and not body.attachments:
+            raise HTTPException(422, "Ask a question, or attach a document.")
         try:
-            turn = jobs.start(str(cid), body.question.strip())
+            docs = [documents.read(a.name, a.data) for a in body.attachments]
+        except documents.DocumentError as exc:
+            raise HTTPException(400, str(exc)) from None
+        if not question:
+            question = "What should I know about the attached document" + ("s?" if len(docs) > 1 else "?")
+        try:
+            turn = jobs.start(str(cid), question, docs)
         except RuntimeError:
             raise HTTPException(409, "Quorum is still answering the last question in this conversation.") from None
         if turn is None:
             raise HTTPException(404, "No such conversation")
         return turn
+
+    @app.post("/api/transcribe")
+    async def transcribe(body: Recording):
+        """A voice message to text, for browsers without built-in dictation."""
+        import base64
+        import binascii
+
+        try:
+            audio = base64.b64decode(body.audio, validate=True)
+        except (binascii.Error, ValueError):
+            raise HTTPException(400, "The recording was damaged.") from None
+        from .providers import ProviderError
+
+        try:
+            return {"text": await get_provider().transcribe(audio, body.mime)}
+        except ProviderError as exc:
+            raise HTTPException(400, str(exc)) from None
+
+    # ---- talking back: Kokoro, on this computer ----------------------------------------------------------
+    @app.get("/api/voice")
+    async def voice_status():
+        return voice.status()
+
+    @app.post("/api/voice/download")
+    async def voice_download():
+        voice.start_download()
+        return voice.status()
+
+    @app.post("/api/speak")
+    async def speak(body: Speech):
+        from fastapi.responses import Response
+
+        s = state["settings"]
+        try:
+            audio = await voice.speak(body.text, body.voice or s.voice, body.speed or s.voice_speed)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from None
+        except RuntimeError as exc:
+            raise HTTPException(409, str(exc)) from None
+        return Response(audio, media_type="audio/wav")
 
     @app.get("/api/turns/{tid}/events")
     async def events(tid: uuid.UUID, request: Request):

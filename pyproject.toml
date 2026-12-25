@@ -14,11 +14,13 @@ dependencies = [
     "uvicorn>=0.29",
     "httpx>=0.27",
     "pydantic>=2.6",
-    "anthropic>=0.92,<1",   # 1.x moves to httpx2; the tests inject an httpx transport
+    "anthropic>=0.92,<1",
+    "pypdf>=4",   # 1.x moves to httpx2; the tests inject an httpx transport
 ]
 
 [project.optional-dependencies]
 test = ["pytest>=7"]
+voice = ["kokoro-onnx>=0.4"]
 
 [project.scripts]
 quorum = "quorum.cli:main"

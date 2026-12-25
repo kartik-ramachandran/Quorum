@@ -41,7 +41,10 @@ export const api = {
   conversation: (id) => call('GET', `/api/conversations/${id}`),
   rename: (id, title) => call('PATCH', `/api/conversations/${id}`, { title }),
   remove: (id) => call('DELETE', `/api/conversations/${id}`),
-  ask: (id, question) => call('POST', `/api/conversations/${id}/turns`, { question }),
+  ask: (id, question, attachments = []) => call('POST', `/api/conversations/${id}/turns`, { question, attachments }),
+  transcribe: (audio, mime) => call('POST', '/api/transcribe', { audio, mime }),
+  voice: () => call('GET', '/api/voice'),
+  downloadVoice: () => call('POST', '/api/voice/download'),
 };
 
 // Server-sent events through the browser's EventSource: it reassembles events that arrive split

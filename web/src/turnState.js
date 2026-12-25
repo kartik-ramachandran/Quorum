@@ -5,6 +5,7 @@ export function emptyTurn(turn) {
   return {
     id: turn.id,
     question: turn.question,
+    attachments: turn.attachments || [],
     status: turn.status,
     mode: r.mode || 'council',
     stage: null,
@@ -51,7 +52,7 @@ export function applyEvent(state, kind, data) {
     case 'failed':
       return { ...state, error: data.error, status: 'failed' };
     case 'snapshot':
-      return { ...emptyTurn({ id: state.id, question: state.question, status: data.status, result: data.result }) };
+      return { ...emptyTurn({ id: state.id, question: state.question, attachments: state.attachments, status: data.status, result: data.result }) };
     case 'end':
       return { ...state, status: data.status, stage: null };
     default:

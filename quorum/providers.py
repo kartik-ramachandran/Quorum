@@ -30,6 +30,7 @@ class Provider(Protocol):
     async def complete(self, model: str, messages: list[dict[str, str]], *, purpose: str, timeout: float) -> Reply: ...
     async def models(self) -> list[str]: ...
     async def status(self) -> list[dict[str, Any]]: ...
+    async def transcribe(self, audio: bytes, mime: str) -> str: ...
     async def aclose(self) -> None: ...
 
 
@@ -94,6 +95,9 @@ class Demo:
 
     async def status(self) -> list[dict[str, Any]]:
         return [{"id": "demo", "name": "Demo team", "ready": True, "source": "demo", "note": "pretend answers, no cost"}]
+
+    async def transcribe(self, audio: bytes, mime: str) -> str:
+        return f"(A pretend transcription of your {len(audio) // 1024} KB voice message.)"
 
     async def aclose(self) -> None:
         return None
