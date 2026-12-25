@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { provider, shortName } from '../turnState.js';
@@ -27,6 +28,23 @@ export function ModelName({ model, strong = false }) {
       <ModelDot model={model} />
       {strong ? <b>{shortName(model)}</b> : shortName(model)}
     </span>
+  );
+}
+
+// Light or dark, remembered in this browser. Light unless you choose otherwise.
+export function ThemeSwitch() {
+  const [theme, setTheme] = useState(() => (document.documentElement.classList.contains('dark') ? 'dark' : 'light'));
+  const pick = (t) => {
+    setTheme(t);
+    document.documentElement.classList.toggle('dark', t === 'dark');
+    try { localStorage.setItem('quorum-theme', t); } catch { /* fine: it just won't be remembered */ }
+  };
+  return (
+    <div className={`theme-switch ${theme}`} role="radiogroup" aria-label="Theme">
+      <span className="theme-thumb" aria-hidden="true" />
+      <button type="button" role="radio" aria-checked={theme === 'light'} aria-label="Light" title="Light" onClick={() => pick('light')}><Icon name="sun" size={15} /></button>
+      <button type="button" role="radio" aria-checked={theme === 'dark'} aria-label="Dark" title="Dark" onClick={() => pick('dark')}><Icon name="moon" size={15} /></button>
+    </div>
   );
 }
 
@@ -66,6 +84,8 @@ export function Icon({ name, size = 16 }) {
     mic: 'M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3',
     speaker: 'M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14',
     stop: 'M6 6h12v12H6z',
+    sun: 'M12 4V2M12 22v-2M4.9 4.9 3.5 3.5M20.5 20.5l-1.4-1.4M4 12H2M22 12h-2M4.9 19.1l-1.4 1.4M20.5 3.5l-1.4 1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z',
+    moon: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',
     go: 'M7 17 17 7M8 7h9v9',
   };
   return (

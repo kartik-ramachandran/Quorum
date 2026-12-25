@@ -47,7 +47,6 @@ export default function Settings({ onClose, onSaved }) {
   const [models, setModels] = useState([]);
   const [providers, setProviders] = useState([]);
   const [voice, setVoice] = useState(null);
-  const [theme, setTheme] = useState(() => (document.documentElement.classList.contains('dark') ? 'dark' : 'light'));
   const [endpoint, setEndpoint] = useState({ name: '', base_url: '', key_env: '' });
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -77,11 +76,6 @@ export default function Settings({ onClose, onSaved }) {
   const orchestrated = s.mode === 'orchestrated';
   const add = (m) => { if (m && !s.council.includes(m)) set({ council: [...s.council, m] }); };
   const known = [...new Set([...models, ...s.council, s.chairman])];
-  const pickTheme = (t) => {
-    setTheme(t);
-    document.documentElement.classList.toggle('dark', t === 'dark');
-    try { localStorage.setItem('quorum-theme', t); } catch { /* fine: it just won't be remembered */ }
-  };
   const addEndpoint = () => {
     if (!endpoint.name.trim() || !endpoint.base_url.trim()) return;
     set({ endpoints: [...s.endpoints, { name: endpoint.name.trim().toLowerCase(), base_url: endpoint.base_url.trim(), key_env: endpoint.key_env.trim() || null }] });
@@ -233,13 +227,6 @@ export default function Settings({ onClose, onSaved }) {
             )}
           </div>
         )}
-
-        <h3 className="section-title">Appearance</h3>
-        <div className="chips" role="radiogroup" aria-label="Appearance">
-          {[['light', 'Light'], ['dark', 'Dark']].map(([v, label]) => (
-            <button key={v} type="button" role="radio" aria-checked={theme === v} className={theme === v ? 'on' : ''} onClick={() => pickTheme(v)}>{label}</button>
-          ))}
-        </div>
 
         <h3 className="section-title">Advanced</h3>
         <label className="field-label">How hard Claude thinks</label>

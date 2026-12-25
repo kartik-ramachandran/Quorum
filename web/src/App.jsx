@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, listen } from './api.js';
 import { applyEvent, emptyTurn } from './turnState.js';
-import { Icon, ModelName, Logo } from './components/Bits.jsx';
+import { Icon, Logo, ThemeSwitch } from './components/Bits.jsx';
 import Composer from './components/Composer.jsx';
 import { speak } from './speaker.js';
 import Lock from './components/Lock.jsx';
@@ -150,11 +150,7 @@ export default function App() {
         <header className="topline">
           <button type="button" className="icon-btn only-narrow" onClick={() => setMenu(true)} aria-label="Open menu"><Icon name="menu" /></button>
           <h1 className="conv-heading">{currentId ? title : 'New question'}</h1>
-          {settings && (
-            <div className="council-strip" title="The team">
-              {settings.council.map((m) => <ModelName key={m} model={m} />)}
-            </div>
-          )}
+          <ThemeSwitch />
         </header>
 
         <div className="scroll">
