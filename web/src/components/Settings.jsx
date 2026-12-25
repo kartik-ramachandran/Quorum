@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { Icon, ModelName } from './Bits.jsx';
+import Picker from './Picker.jsx';
 
 const KEYED = { anthropic: 'sk-ant-…', openai: 'sk-…', google: 'AIza…' };
 
@@ -45,7 +46,7 @@ export default function Settings({ onClose, onSaved }) {
   const [s, setS] = useState(null);
   const [models, setModels] = useState([]);
   const [providers, setProviders] = useState([]);
-  const [adding, setAdding] = useState('');
+  const [theme, setTheme] = useState(() => (document.documentElement.classList.contains('dark') ? 'dark' : 'light'));
   const [endpoint, setEndpoint] = useState({ name: '', base_url: '', key_env: '' });
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -65,10 +66,12 @@ export default function Settings({ onClose, onSaved }) {
   if (!s) return null;
   const set = (patch) => setS({ ...s, ...patch });
   const orchestrated = s.mode === 'orchestrated';
-  const add = () => {
-    const m = adding.trim();
-    if (m && !s.council.includes(m)) set({ council: [...s.council, m] });
-    setAdding('');
+  const add = (m) => { if (m && !s.council.includes(m)) set({ council: [...s.council, m] }); };
+  const known = [...new Set([...models, ...s.council, s.chairman])];
+  const pickTheme = (t) => {
+    setTheme(t);
+    document.documentElement.classList.toggle('dark', t === 'dark');
+    try { localStorage.setItem('quorum-theme', t); } catch { /* fine: it just won't be remembered */ }
   };
   const addEndpoint = () => {
     if (!endpoint.name.trim() || !endpoint.base_url.trim()) return;
@@ -100,7 +103,6 @@ export default function Settings({ onClose, onSaved }) {
           <h2>Settings</h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Close"><Icon name="x" /></button>
         </header>
-        <datalist id="model-list">{models.map((m) => <option key={m} value={m} />)}</datalist>
 
         <label className="field-label">How the team works</label>
         <div className="seg" role="radiogroup" aria-label="How the team works">
@@ -113,7 +115,7 @@ export default function Settings({ onClose, onSaved }) {
         </div>
 
         <label className="field-label" htmlFor="chairman">{orchestrated ? 'Orchestrator' : 'Chairman'}</label>
-        <input id="chairman" list="model-list" value={s.chairman} onChange={(e) => set({ chairman: e.target.value })} />
+        <Picker value={s.chairman} onChange={(m) => set({ chairman: m })} models={known} placeholder={orchestrated ? 'Choose the orchestrator' : 'Choose the chairman'} />
         <p className="muted small">{orchestrated
           ? 'Plans each answer, reads what the members say, and writes the final answer. It can be a member too.'
           : 'Writes the final answer from everything the members said. It can be a member or not.'}</p>
@@ -151,9 +153,7 @@ export default function Settings({ onClose, onSaved }) {
         </ul>
         {s.council.length < 8 && (
           <div className="add-row">
-            <input list="model-list" value={adding} placeholder="provider/model, e.g. ollama/deepseek-r1:14b"
-              onChange={(e) => setAdding(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
-            <button type="button" className="btn" onClick={add} disabled={!adding.trim()}>Add</button>
+            <Picker value="" onChange={add} models={known} exclude={s.council} placeholder="Add a member…" />
           </div>
         )}
         <p className="muted small">Model ids start with their provider: <code>anthropic/</code>, <code>openai/</code>, <code>google/</code>, <code>ollama/</code>, or an endpoint below.</p>
@@ -182,14 +182,23 @@ export default function Settings({ onClose, onSaved }) {
           <button type="button" className="btn" onClick={addEndpoint} disabled={!endpoint.name.trim() || !endpoint.base_url.trim()}>Add</button>
         </div>
 
+        <h3 className="section-title">Appearance</h3>
+        <div className="chips" role="radiogroup" aria-label="Appearance">
+          {[['light', 'Light'], ['dark', 'Dark']].map(([v, label]) => (
+            <button key={v} type="button" role="radio" aria-checked={theme === v} className={theme === v ? 'on' : ''} onClick={() => pickTheme(v)}>{label}</button>
+          ))}
+        </div>
+
         <h3 className="section-title">Advanced</h3>
+        <label className="field-label">How hard Claude thinks</label>
+        <div className="chips" role="radiogroup" aria-label="Claude effort">
+          {['low', 'medium', 'high', 'xhigh', 'max'].map((x) => (
+            <button key={x} type="button" role="radio" aria-checked={s.claude_effort === x} className={s.claude_effort === x ? 'on' : ''}
+              onClick={() => set({ claude_effort: x })}>{x === 'xhigh' ? 'extra high' : x}</button>
+          ))}
+        </div>
+        <p className="muted small">Higher thinks longer and costs more. High suits most questions.</p>
         <div className="two">
-          <div>
-            <label className="field-label" htmlFor="effort">Claude effort</label>
-            <select id="effort" value={s.claude_effort} onChange={(e) => set({ claude_effort: e.target.value })}>
-              {['low', 'medium', 'high', 'xhigh', 'max'].map((x) => <option key={x} value={x}>{x}</option>)}
-            </select>
-          </div>
           <div>
             <label className="field-label" htmlFor="history">Earlier turns remembered</label>
             <input id="history" type="number" min="0" max="50" value={s.history_turns} onChange={(e) => set({ history_turns: Number(e.target.value) })} />
@@ -199,8 +208,8 @@ export default function Settings({ onClose, onSaved }) {
             <input id="timeout" type="number" min="10" max="900" value={s.timeout_s} onChange={(e) => set({ timeout_s: Number(e.target.value) })} />
           </div>
           <div>
-            <label className="field-label" htmlFor="title-model">Title model</label>
-            <input id="title-model" list="model-list" value={s.title_model || ''} placeholder="Empty: no extra call" onChange={(e) => set({ title_model: e.target.value })} />
+            <label className="field-label">Title model</label>
+            <Picker value={s.title_model || ''} onChange={(m) => set({ title_model: m || null })} models={known} allowEmpty emptyLabel="None (no extra call)" />
           </div>
         </div>
 
