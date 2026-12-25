@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { provider, shortName } from '../turnState.js';
@@ -32,18 +33,40 @@ export function ModelName({ model, strong = false }) {
 }
 
 // Light or dark, remembered in this browser. Light unless you choose otherwise.
+// Switching sweeps the new theme across the page in a circle from the switch (View Transitions),
+// while the pill stretches over and the icon spins in. Reduced motion gets a plain swap.
 export function ThemeSwitch() {
   const [theme, setTheme] = useState(() => (document.documentElement.classList.contains('dark') ? 'dark' : 'light'));
-  const pick = (t) => {
-    setTheme(t);
-    document.documentElement.classList.toggle('dark', t === 'dark');
+  const [moved, setMoved] = useState(false);
+
+  const pick = (t, event) => {
+    if (t === theme) return;
     try { localStorage.setItem('quorum-theme', t); } catch { /* fine: it just won't be remembered */ }
+    const apply = () => {
+      flushSync(() => { setTheme(t); setMoved(true); });
+      document.documentElement.classList.toggle('dark', t === 'dark');
+    };
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!document.startViewTransition || calm) { apply(); return; }
+
+    const r = event.currentTarget.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const reach = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    const sweep = document.startViewTransition(apply);
+    sweep.ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`] },
+        { duration: 750, easing: 'cubic-bezier(.65, 0, .25, 1)', pseudoElement: '::view-transition-new(root)' },
+      );
+    }).catch(() => { /* the swap still happened, just without the sweep */ });
   };
+
   return (
-    <div className={`theme-switch ${theme}`} role="radiogroup" aria-label="Theme">
+    <div className={`theme-switch ${theme} ${moved ? 'moved' : ''}`} role="radiogroup" aria-label="Theme">
       <span className="theme-thumb" aria-hidden="true" />
-      <button type="button" role="radio" aria-checked={theme === 'light'} aria-label="Light" title="Light" onClick={() => pick('light')}><Icon name="sun" size={15} /></button>
-      <button type="button" role="radio" aria-checked={theme === 'dark'} aria-label="Dark" title="Dark" onClick={() => pick('dark')}><Icon name="moon" size={15} /></button>
+      <span className="theme-stars" aria-hidden="true"><i /><i /><i /></span>
+      <button type="button" role="radio" className="sun" aria-checked={theme === 'light'} aria-label="Light" title="Light" onClick={(e) => pick('light', e)}><Icon name="sun" size={15} /></button>
+      <button type="button" role="radio" className="moon" aria-checked={theme === 'dark'} aria-label="Dark" title="Dark" onClick={(e) => pick('dark', e)}><Icon name="moon" size={15} /></button>
     </div>
   );
 }

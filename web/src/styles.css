@@ -452,12 +452,57 @@ kbd { font: 600 11px/1 var(--mono); padding: 3px 6px; border-radius: 6px; backgr
 .progress em { position: relative; display: grid; place-items: center; height: 100%; font-style: normal; font-weight: 700; font-size: 12px; color: var(--ink); }
 
 /* ---- the theme switch, top right ---- */
-.theme-switch { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 999px; background: var(--glass-2); border: 1px solid var(--edge-2); flex: none; }
-.theme-switch button { position: relative; z-index: 1; width: 34px; height: 28px; display: grid; place-items: center; border: 0; background: transparent; border-radius: 999px; cursor: pointer; color: var(--muted); transition: color .25s; }
+.theme-switch { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 999px; background: var(--glass-2); border: 1px solid var(--edge-2); flex: none; isolation: isolate; }
+.theme-switch button { position: relative; z-index: 2; width: 34px; height: 28px; display: grid; place-items: center; border: 0; background: transparent; border-radius: 999px; cursor: pointer; color: var(--muted); transition: color .3s; }
 .theme-switch button[aria-checked="true"] { color: #fff; }
 .theme-switch button:hover:not([aria-checked="true"]) { color: var(--ink); }
-.theme-thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: 34px; border-radius: 999px; background: linear-gradient(120deg, #4f46e5, #7c3aed); box-shadow: 0 4px 12px -4px rgba(79, 70, 229, .7); transition: transform .35s var(--spring); }
-.theme-switch.dark .theme-thumb { transform: translateX(34px); }
+.theme-switch button:hover:not([aria-checked="true"]) svg { transform: rotate(-14deg) scale(1.1); }
+.theme-switch svg { transition: transform .35s var(--spring); }
+
+/* The pill: its leading edge moves first and the trailing edge follows, so it stretches as it slides. */
+.theme-thumb { position: absolute; z-index: 1; top: 3px; bottom: 3px; left: 3px; right: calc(50% + 0px); border-radius: 999px;
+  background: linear-gradient(135deg, #fbbf24, #f97316); box-shadow: 0 4px 14px -4px rgba(249, 115, 22, .75);
+  transition: left .42s var(--glide), right .42s var(--glide) .09s, box-shadow .4s; }
+.theme-thumb::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(135deg, #6366f1, #7c3aed 60%, #4c1d95); opacity: 0; transition: opacity .45s; }
+.theme-thumb::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid rgba(251, 191, 36, .7); opacity: 0; }
+.theme-switch.dark .theme-thumb { left: 50%; right: 3px; box-shadow: 0 4px 14px -4px rgba(99, 102, 241, .8);
+  transition: left .42s var(--glide) .09s, right .42s var(--glide), box-shadow .4s; }
+.theme-switch.dark .theme-thumb::before { opacity: 1; }
+.theme-switch.dark .theme-thumb::after { border-color: rgba(167, 139, 250, .8); }
+
+/* A ring bursts off the pill when it lands; each theme has its own keyframes so it replays every switch. */
+.theme-switch.moved.light .theme-thumb::after { animation: switch-burst-day .7s var(--glide) .25s; }
+.theme-switch.moved.dark .theme-thumb::after { animation: switch-burst-night .7s var(--glide) .25s; }
+@keyframes switch-burst-day { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.7, 2); } }
+@keyframes switch-burst-night { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.7, 2); } }
+
+/* The sun spins up into place; the moon swings in like a pendulum. */
+.theme-switch.moved .sun[aria-checked="true"] svg { animation: switch-sun .7s var(--spring); }
+.theme-switch.moved .moon[aria-checked="true"] svg { animation: switch-moon .8s var(--spring); }
+@keyframes switch-sun { 0% { transform: rotate(-180deg) scale(.3); opacity: .2; } 60% { transform: rotate(25deg) scale(1.2); opacity: 1; } 100% { transform: none; } }
+@keyframes switch-moon { 0% { transform: rotate(70deg) scale(.4) translateY(5px); opacity: .2; } 50% { transform: rotate(-22deg) scale(1.15); opacity: 1; } 75% { transform: rotate(9deg); } 100% { transform: none; } }
+
+/* Three stars twinkle around the moon at night. */
+.theme-stars { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.theme-stars i { position: absolute; width: 5px; height: 5px; background: #fff; opacity: 0; transform: scale(0);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); transition: opacity .3s, transform .3s; }
+.theme-stars i:nth-child(1) { left: 44px; top: 7px; }
+.theme-stars i:nth-child(2) { left: 64px; top: 9px; width: 4px; height: 4px; }
+.theme-stars i:nth-child(3) { left: 58px; top: 22px; width: 3px; height: 3px; }
+.theme-switch.dark .theme-stars i { opacity: 1; transform: scale(1); animation: switch-twinkle 2.8s ease-in-out infinite; }
+.theme-switch.dark .theme-stars i:nth-child(2) { animation-delay: .9s; }
+.theme-switch.dark .theme-stars i:nth-child(3) { animation-delay: 1.7s; }
+.theme-switch.moved.dark .theme-stars i { transition-delay: .35s; }
+@keyframes switch-twinkle { 0%, 100% { opacity: .95; transform: scale(1) rotate(0); } 50% { opacity: .25; transform: scale(.45) rotate(45deg); } }
+
+/* The page itself: the new theme grows out of the switch in a circle. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 2; }
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-thumb, .theme-switch.dark .theme-thumb { transition: none; }
+  .theme-switch.moved svg, .theme-switch.moved .theme-thumb::after, .theme-switch.dark .theme-stars i { animation: none !important; }
+}
 
 /* ---- help: connecting models ---- */
 .side-foot { display: flex; gap: 8px; }
@@ -488,3 +533,13 @@ kbd { font: 600 11px/1 var(--mono); padding: 3px 6px; border-radius: 6px; backgr
 .endpoint-row { flex-wrap: wrap; }
 .endpoint-row input { flex: 1 1 130px; min-width: 0; }
 .endpoint-row input[aria-label="Endpoint address"] { flex: 2 1 100%; order: -1; }
+
+/* ---- click effects (see clicks.js) ---- */
+.fx-clip { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 0; }
+.fx-ripple { position: absolute; border-radius: 50%; pointer-events: none; transform: scale(0);
+  background: radial-gradient(circle, color-mix(in srgb, var(--violet) 35%, transparent) 0%, color-mix(in srgb, var(--violet) 22%, transparent) 45%, transparent 70%); }
+.btn.primary .fx-ripple, .send .fx-ripple, [aria-checked="true"] .fx-ripple, [aria-selected="true"] .fx-ripple, .on > .fx-clip .fx-ripple {
+  background: radial-gradient(circle, rgba(255, 255, 255, .85) 0%, rgba(255, 255, 255, .35) 40%, transparent 70%); }
+.fx-ring { position: fixed; z-index: 999; pointer-events: none; box-sizing: border-box; border: 2px solid color-mix(in srgb, var(--violet) 70%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--violet) 45%, transparent); }
+.fx-spark { position: fixed; z-index: 1000; border-radius: 50%; pointer-events: none; box-shadow: 0 0 10px 1px currentColor; }
