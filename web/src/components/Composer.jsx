@@ -37,10 +37,10 @@ export default function Composer({ onAsk, busy, disabled, placeholder }) {
         }}
         aria-label="Your question"
       />
-      <button type="button" className="send" onClick={send} disabled={!text.trim() || busy || disabled} aria-label="Ask the council">
+      <button type="button" className="send" onClick={send} disabled={!text.trim() || busy || disabled} aria-label="Ask">
         <Icon name="send" size={18} />
       </button>
-      <p className="hint">{busy ? 'The council is deliberating…' : 'Enter to ask · Shift+Enter for a new line'}</p>
+      <p className="hint">{busy ? 'Your team is working on it…' : 'Enter to ask · Shift+Enter for a new line'}</p>
     </div>
   );
 }

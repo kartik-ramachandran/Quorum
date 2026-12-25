@@ -81,7 +81,7 @@ class Jobs:
             status = "done" if result.get("verdict") else "failed"
             self.store.save_turn(job.turn_id, result, status)
         except Exception as exc:  # noqa: BLE001 - record any failure on the turn rather than lose it
-            partial["error"] = f"The council stopped: {type(exc).__name__}: {exc}"
+            partial["error"] = f"Quorum stopped: {type(exc).__name__}: {exc}"
             self.store.save_turn(job.turn_id, partial, "failed")
             job.add("failed", {"error": partial["error"]})
         finally:

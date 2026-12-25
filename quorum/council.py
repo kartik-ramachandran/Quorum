@@ -208,7 +208,7 @@ class Turn:
     # ---- the two modes -------------------------------------------------------------------------------
     async def council(self) -> dict[str, Any]:
         tasks = [{"member": m, "task": None} for m in self.settings.council]
-        self.result["plan"].append({"round": 1, "action": "consult", "reason": "Every member answers (council mode).",
+        self.result["plan"].append({"round": 1, "action": "consult", "reason": "Every member answers.",
                                     "review": self.settings.review, "tasks": tasks, "by": None})
         answers = await self.consult(1, tasks)
         ok = [a for a in answers if a["ok"]]

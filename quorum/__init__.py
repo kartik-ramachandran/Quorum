@@ -1,3 +1,3 @@
-"""Quorum: ask a council of AI models, let them review each other anonymously, and get one verdict."""
+"""Quorum: appoint an orchestrator, give it a team of AI models, and get one answer."""
 
 __version__ = "0.1.0"

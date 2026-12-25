@@ -1,4 +1,4 @@
-"""What a model call returns, and a deterministic demo council for tests and `--demo`.
+"""What a model call returns, and a deterministic demo team for tests and `--demo`.
 The real providers are in router.py."""
 
 from __future__ import annotations
@@ -71,7 +71,7 @@ class Demo:
                 text = ("Here's my plan.\n" + json.dumps({"action": "consult", "review": len(tasks) > 1, "tasks": tasks,
                         "reason": "A judgement call: independent answers, one devil's advocate and one fact-check will expose the weak spots."}))
         elif purpose == "chair":
-            text = ("## The council's answer\n\nThe members broadly agree. The strongest answers were clear about the trade-offs "
+            text = ("## The team's answer\n\nThe members broadly agree. The strongest answers were clear about the trade-offs "
                     "and backed each claim with a reason; the reviews preferred those.\n\n- **Where they agree:** the core recommendation.\n"
                     "- **Where they differ:** how much detail to give up front.")
         elif purpose == "title":
@@ -93,7 +93,7 @@ class Demo:
         return list(DEMO_MODELS)
 
     async def status(self) -> list[dict[str, Any]]:
-        return [{"id": "demo", "name": "Demo council", "ready": True, "source": "demo", "note": "pretend answers, no cost"}]
+        return [{"id": "demo", "name": "Demo team", "ready": True, "source": "demo", "note": "pretend answers, no cost"}]
 
     async def aclose(self) -> None:
         return None

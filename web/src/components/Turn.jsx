@@ -124,7 +124,7 @@ function Verdict({ turn }) {
   return (
     <div className={`verdict ${v.fallback ? 'fallback' : ''}`}>
       <div className="verdict-head">
-        <span className="eyebrow">{v.fallback ? 'Top-ranked answer' : turn.mode === 'orchestrated' ? 'The answer' : "The council's answer"}</span>
+        <span className="eyebrow">{v.fallback ? 'Top-ranked answer' : turn.mode === 'orchestrated' ? 'The answer' : "The team's answer"}</span>
         <span className="by">by <ModelName model={v.served_by || v.model} strong />{v.served_by ? ' (fallback)' : ''}</span>
       </div>
       {v.fallback && <p className="notice"><Icon name="alert" size={14} /> The {turn.mode === 'orchestrated' ? 'orchestrator' : 'chairman'} couldn't write it ({v.error}). This is the best-ranked answer.</p>}
@@ -163,7 +163,7 @@ export default function Turn({ turn }) {
         {(turn.answers.length > 0 || (turn.status === 'running' && turn.stage === 'answers')) && !consulted && (
           <button type="button" className="disclose" onClick={() => setOpen(!open)} aria-expanded={open}>
             <span className={`chev ${open ? 'open' : ''}`}><Icon name="chevron" size={14} /></span>
-            {turn.mode === 'orchestrated' ? 'What the team said' : 'How the council got here'}
+            {turn.mode === 'orchestrated' ? 'What the team said' : 'How the team got here'}
             <span className="muted small">
               {okAnswers.length} answer{okAnswers.length === 1 ? '' : 's'} · {turn.reviews.length} review{turn.reviews.length === 1 ? '' : 's'}
               {rounds > 1 ? ` · ${rounds} rounds` : ''}{unreadable ? ` · ${unreadable} unreadable` : ''}

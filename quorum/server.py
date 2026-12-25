@@ -87,7 +87,7 @@ def create_app(folder: Path, *, demo: bool = False, provider: Provider | None = 
     state: dict[str, Any] = {"settings": load_settings(folder), "provider": provider}
 
     def get_provider() -> Provider:
-        """The demo council, or the router that sends each member straight to its own provider."""
+        """The demo team, or the router that sends each member straight to its own provider."""
         if state["provider"] is None:
             state["provider"] = Demo(delay=0.9) if demo else Router(keys, lambda: state["settings"], transport=transport)
         return state["provider"]
@@ -229,11 +229,11 @@ def create_app(folder: Path, *, demo: bool = False, provider: Provider | None = 
     async def ask(cid: uuid.UUID, body: Question):
         unknown = state["settings"].unknown_providers()
         if unknown:
-            raise HTTPException(400, f"No provider for {', '.join(unknown)}: fix the council in Settings.")
+            raise HTTPException(400, f"No provider for {', '.join(unknown)}: fix the team in Settings.")
         try:
             turn = jobs.start(str(cid), body.question.strip())
         except RuntimeError:
-            raise HTTPException(409, "The council is still answering the last question in this conversation.") from None
+            raise HTTPException(409, "Quorum is still answering the last question in this conversation.") from None
         if turn is None:
             raise HTTPException(404, "No such conversation")
         return turn

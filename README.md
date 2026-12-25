@@ -15,7 +15,7 @@
 
 It reads what the members said and decides again, for up to three rounds by default. Then it writes the answer. Every decision is shown with its reason, and it can only consult members on your roster. If its decision can't be read, it gets one correction. After that, Quorum consults the whole team, so you always get an answer.
 
-**Everyone answers.** The classic council: every member answers, every member reviews the others, and a chairman writes the verdict. Switch modes in **Settings**.
+**Everyone answers.** Every member answers, every member reviews the others, and a chairman writes the final answer. Switch modes in **Settings**.
 
 **Peer review, in either mode.** A reviewer never sees its own answer. It sees the others in a shuffled order under fresh letters, critiques each, and ranks them in a small JSON line. A ranking counts only if it names every answer exactly once. Scores use normalised Borda: first place is 1.0, last is 0.0.
 

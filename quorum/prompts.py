@@ -31,12 +31,12 @@ def transcript(history: list[dict[str, str]], code: str) -> str:
     lines = []
     for turn in history:
         lines.append(fence("EARLIER QUESTION", turn["question"], code))
-        lines.append(fence("EARLIER COUNCIL ANSWER", turn["answer"], code))
+        lines.append(fence("EARLIER ANSWER", turn["answer"], code))
     return "The conversation so far:\n\n" + "\n\n".join(lines) + "\n\n"
 
 
 REVIEW_SYSTEM = (
-    "You are a member of a council of AI models reviewing other members' answers to a question. "
+    "You are a member of a team of AI models reviewing other members' answers to a question. "
     "The answers are anonymous and in no particular order. Judge them on accuracy, depth and usefulness, "
     "not on length or style. {rule}"
 )
@@ -60,10 +60,10 @@ def review(question: str, history: list[dict[str, str]], answers: dict[str, str]
 
 
 CHAIR_SYSTEM = (
-    "You chair a council of AI models. Several members answered a question, then reviewed each other's "
+    "You lead a team of AI models. Several members answered a question, then reviewed each other's "
     "answers anonymously. Write the single best answer to the question for the person who asked it, using the "
     "members' answers and what the reviews found. Where the members disagree, say so and say which view holds up "
-    "and why. Answer the question directly: don't describe the council's process unless it helps. {rule}"
+    "and why. Answer the question directly: don't describe the team's process unless it helps. {rule}"
 )
 
 
@@ -85,7 +85,7 @@ def chair(question: str, history: list[dict[str, str]], answers: list[dict], rev
     if standings:
         table = "\n".join(f"{i}. {s['model']}: score {s['score']:.2f} from {s['votes']} review(s)" for i, s in enumerate(standings, 1))
         parts.append(f"\nOverall standings from the reviews (score 1.0 = ranked first by everyone):\n{table}")
-    parts.append("\nNow write the council's answer.")
+    parts.append("\nNow write the team's answer.")
     return [{"role": "system", "content": CHAIR_SYSTEM.format(rule=DATA_RULE.format(code=code))},
             {"role": "user", "content": "\n".join(p for p in parts if p)}]
 

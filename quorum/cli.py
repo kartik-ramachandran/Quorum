@@ -32,7 +32,7 @@ def main(argv: list[str] | None = None) -> int:
             stream.reconfigure(encoding="utf-8", errors="replace")
         except (AttributeError, ValueError):
             pass
-    parser = argparse.ArgumentParser(prog="quorum", description="Ask a council of AI models.")
+    parser = argparse.ArgumentParser(prog="quorum", description="Ask a team of AI models, led by an orchestrator.")
     parser.add_argument("--version", action="version", version=f"quorum {__version__}")
     parser.add_argument("--home", type=Path, help="data folder (default: QUORUM_HOME or ~/.quorum)")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -47,7 +47,7 @@ def main(argv: list[str] | None = None) -> int:
                    help="ask for the access key even on this computer (if others share it); always on beyond this computer")
     s.add_argument("--open", action="store_true", help="open the browser")
 
-    a = sub.add_parser("ask", help="ask the council from the terminal")
+    a = sub.add_parser("ask", help="ask from the terminal")
     a.add_argument("question")
     a.add_argument("--demo", action="store_true")
 
@@ -80,7 +80,7 @@ def serve(args: argparse.Namespace) -> int:
     app = create_app(folder, demo=args.demo, allowed_hosts=allowed, require_key=need_key)
     shown = "localhost" if _loopback(args.host) else (args.public_host[0] if args.public_host else args.host)
     link = f"http://{shown}:{args.port}/" + (f"unlock?k={app.state.key}" if need_key else "")
-    print(f"Quorum {__version__}{' (demo council)' if args.demo else ''}")
+    print(f"Quorum {__version__}{' (demo team)' if args.demo else ''}")
     print(f"  Open: {link}")
     print(f"  Data: {folder}")
     if args.open:

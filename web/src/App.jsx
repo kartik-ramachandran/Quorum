@@ -123,7 +123,7 @@ export default function App() {
           <button type="button" className="icon-btn only-narrow" onClick={() => setMenu(true)} aria-label="Open menu"><Icon name="menu" /></button>
           <h1 className="conv-heading">{currentId ? title : 'New question'}</h1>
           {settings && (
-            <div className="council-strip" title="The council">
+            <div className="council-strip" title="The team">
               {settings.council.map((m) => <ModelName key={m} model={m} />)}
             </div>
           )}
@@ -133,7 +133,7 @@ export default function App() {
           {turns.length === 0 ? (
             <section className="hero">
               <Logo size={120} className="hero-logo" />
-              <h2>Ask the council.</h2>
+              <h2>Ask Quorum.</h2>
               <p className="muted">
                 {settings && settings.mode === 'orchestrated'
                   ? <>Your orchestrator, <b>{settings.chairman.split('/').pop()}</b>, decides how to answer: alone, or by consulting the right members of a team of {settings.council.length}, giving each its own task, and having them review each other.</>
@@ -158,7 +158,7 @@ export default function App() {
 
         {error && <p className="notice bad floating"><Icon name="alert" size={14} /> {error}</p>}
         <Composer onAsk={ask} busy={busy} disabled={false}
-          placeholder={turns.length ? 'Ask a follow-up…' : 'Ask the council anything…'} />
+          placeholder={turns.length ? 'Ask a follow-up…' : 'Ask anything…'} />
       </main>
       {showSettings && <Settings onClose={() => { setShowSettings(false); api.me().then(setMe).catch(() => {}); }} onSaved={setSettings} />}
     </div>
