@@ -8,6 +8,23 @@
 
 <p align="center"><img src="docs/verdict.png" alt="Quorum: the orchestrator's plan for a question, round by round, then the answer and the peer-review standings" width="100%"></p>
 
+## How it fits together
+
+<p align="center"><img src="docs/architecture.svg" alt="Quorum architecture: the browser app and command line talk to the Quorum server on your machine (front door, API, jobs, store, turn engine, router, documents, voice), whose router calls Claude, GPT, Gemini, Ollama or your own server directly with your keys" width="100%"></p>
+
+- **You** use the browser app (or `quorum ask` in a terminal). Questions can carry documents or be spoken, and answers stream in live and can be read aloud.
+- **The front door** only accepts requests addressed to this machine. Each write needs Quorum's own header, a strict Content Security Policy covers the page, and an access key is needed whenever Quorum listens beyond loopback.
+- **Jobs** run each question in the background with a numbered event log. Reload the page, or lose the connection, and it picks up where it left off. A turn cut off by a restart is marked as such.
+- **The turn engine** is the orchestrator at work, in four steps:
+  - **Plan:** it decides who to ask and what to ask each.
+  - **Consult:** members work in parallel.
+  - **Review:** members critique each other anonymously, scored with Borda.
+  - **Answer:** it writes the answer, with another round first if the plan needs one.
+
+  Documents and model outputs reach every prompt fenced as data, never as instructions.
+- **The router** sends each call straight to the provider in the model's prefix (`anthropic/`, `openai/`, `google/`, `ollama/`, or a server you add), using your key, with no service in between.
+- **The store** is SQLite plus a key file only your user can read, all in `~/.quorum`.
+
 ## How a question is answered
 
 **Orchestrated (the default).** Your orchestrator (Claude Opus 5.5 unless you pick another) gets the question and your team's roster: each model, whether it runs in the cloud or on this computer, its price, and a note you can write about what it's good for. Each round, it decides:
@@ -85,12 +102,13 @@ Quorum keeps its data in `~/.quorum` (or `QUORUM_HOME`):
 
 ```sh
 pip install -e ".[test]" && pytest -q      # a scripted team and mock providers: no keys, no network
-cd web && npm test                         # the turn-state reducer
+cd web && npm test                         # the turn-state reducer, speech chunking, click effects
 npm run dev                                # Vite on :5173, proxying the API to `quorum serve` on :8001
 ```
 
 - **Backend:** FastAPI, httpx, pydantic, the Anthropic SDK and SQLite, in `quorum/`. `router.py` holds the providers, `council.py` both modes, `prompts.py` every prompt.
 - **Frontend:** React, Vite and react-markdown, in `web/`. `npm run build` writes into `quorum/static`, which the backend serves on the same origin.
+- **Pictures:** `python docs/make_architecture.py` redraws the architecture diagram, and `python docs/make_logo.py` the logo and banner.
 
 ## Credits
 

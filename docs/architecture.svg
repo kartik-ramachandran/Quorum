@@ -1,0 +1,256 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" width="1440" height="900" role="img" aria-label="Quorum architecture">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f5f3ff"/></linearGradient>
+<radialGradient id="auroraA" cx="88%" cy="0%" r="55%"><stop offset="0" stop-color="#6366f1" stop-opacity=".20"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></radialGradient>
+<radialGradient id="auroraB" cx="4%" cy="100%" r="45%"><stop offset="0" stop-color="#ec4899" stop-opacity=".13"/><stop offset="1" stop-color="#ec4899" stop-opacity="0"/></radialGradient>
+<radialGradient id="auroraC" cx="45%" cy="55%" r="40%"><stop offset="0" stop-color="#a78bfa" stop-opacity=".10"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></radialGradient>
+<linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".78"/><stop offset="1" stop-color="#f7f5ff" stop-opacity=".7"/></linearGradient>
+<linearGradient id="shine" x1="0" x2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#db2777"/></linearGradient>
+<linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#312e81"/></linearGradient>
+<linearGradient id="engine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f3f0ff"/></linearGradient>
+<filter id="lift" x="-10%" y="-20%" width="120%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="9" flood-color="#4f46e5" flood-opacity=".09"/></filter>
+<filter id="glow" x="-60%" y="-60%" width="220%" height="240%"><feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#7c3aed" flood-opacity=".22"/></filter>
+<marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1l8 4-8 4z" fill="#4f46e5"/></marker>
+<marker id="arrow-pink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1l8 4-8 4z" fill="#db2777"/></marker>
+<marker id="arrow-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1l8 4-8 4z" fill="#7c3aed"/></marker>
+<marker id="arrow-faint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1l8 4-8 4z" fill="#8b87ad"/></marker>
+</defs>
+<rect width="1440" height="900" rx="36" fill="url(#bg)"/><rect width="1440" height="900" rx="36" fill="url(#auroraA)"/><rect width="1440" height="900" rx="36" fill="url(#auroraB)"/><rect width="1440" height="900" rx="36" fill="url(#auroraC)"/>
+<rect x=".5" y=".5" width="1439" height="899" rx="36" fill="none" stroke="#e4e0f7"/>
+<g stroke="#4f46e5" stroke-opacity=".035"><path d="M40 0V900"/><path d="M80 0V900"/><path d="M120 0V900"/><path d="M160 0V900"/><path d="M200 0V900"/><path d="M240 0V900"/><path d="M280 0V900"/><path d="M320 0V900"/><path d="M360 0V900"/><path d="M400 0V900"/><path d="M440 0V900"/><path d="M480 0V900"/><path d="M520 0V900"/><path d="M560 0V900"/><path d="M600 0V900"/><path d="M640 0V900"/><path d="M680 0V900"/><path d="M720 0V900"/><path d="M760 0V900"/><path d="M800 0V900"/><path d="M840 0V900"/><path d="M880 0V900"/><path d="M920 0V900"/><path d="M960 0V900"/><path d="M1000 0V900"/><path d="M1040 0V900"/><path d="M1080 0V900"/><path d="M1120 0V900"/><path d="M1160 0V900"/><path d="M1200 0V900"/><path d="M1240 0V900"/><path d="M1280 0V900"/><path d="M1320 0V900"/><path d="M1360 0V900"/><path d="M1400 0V900"/><path d="M0 40H1440"/><path d="M0 80H1440"/><path d="M0 120H1440"/><path d="M0 160H1440"/><path d="M0 200H1440"/><path d="M0 240H1440"/><path d="M0 280H1440"/><path d="M0 320H1440"/><path d="M0 360H1440"/><path d="M0 400H1440"/><path d="M0 440H1440"/><path d="M0 480H1440"/><path d="M0 520H1440"/><path d="M0 560H1440"/><path d="M0 600H1440"/><path d="M0 640H1440"/><path d="M0 680H1440"/><path d="M0 720H1440"/><path d="M0 760H1440"/><path d="M0 800H1440"/><path d="M0 840H1440"/><path d="M0 880H1440"/></g>
+<rect x="44" y="32" width="50" height="50" rx="14" fill="url(#tile)" filter="url(#glow)"/>
+<circle cx="69" cy="56" r="12.5" fill="none" stroke="#ffffff" stroke-width="5"/><path d="M75.5 63.5 83 71" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+<circle cx="65.5" cy="53" r="1.6" fill="#ffffff"/>
+<circle cx="72" cy="53" r="1.6" fill="#ffffff"/>
+<circle cx="69" cy="58.5" r="1.6" fill="#ffffff"/>
+<text x="110" y="64" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="30" font-weight="800" fill="url(#shine)" text-anchor="start" letter-spacing="-0.6">Quorum</text>
+<text x="232" y="64" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="30" font-weight="300" fill="#1b1640" text-anchor="start" letter-spacing="-0.6" opacity=".7">architecture</text>
+<text x="110" y="88" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#4b4672" text-anchor="start">One orchestrator, a team of models, your own keys. Everything runs on your machine; each model is called directly.</text>
+<rect x="40" y="124" width="292" height="568" rx="28" fill="url(#panel)" stroke="#e4e0f7"/>
+<circle cx="66" cy="152" r="5" fill="#db2777"/>
+<text x="80" y="157" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15" font-weight="750" fill="#1b1640" text-anchor="start">You</text>
+<text x="310" y="157" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#8b87ad" text-anchor="end" letter-spacing="1.4">BROWSER · CLI</text>
+<rect x="356" y="124" width="768" height="568" rx="28" fill="url(#panel)" stroke="#e4e0f7"/>
+<circle cx="382" cy="152" r="5" fill="#4f46e5"/>
+<text x="396" y="157" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15" font-weight="750" fill="#1b1640" text-anchor="start">Quorum server</text>
+<text x="1102" y="157" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#8b87ad" text-anchor="end" letter-spacing="1.4">ON YOUR MACHINE · 127.0.0.1</text>
+<rect x="1148" y="124" width="252" height="568" rx="28" fill="url(#panel)" stroke="#e4e0f7"/>
+<circle cx="1174" cy="152" r="5" fill="#7c3aed"/>
+<text x="1188" y="157" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15" font-weight="750" fill="#1b1640" text-anchor="start">Providers</text>
+<text x="1378" y="157" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#8b87ad" text-anchor="end" letter-spacing="1.4">DIRECT</text>
+<rect x="58" y="176" width="256" height="180" rx="18" fill="#ffffff" stroke="#e4e0f7" stroke-opacity="1" stroke-width="1" filter="url(#lift)"/>
+<rect x="74" y="192" width="36" height="36" rx="10.8" fill="#4f46e5" fill-opacity="0.12"/>
+<g transform="translate(83.0 201.0) scale(0.75)" fill="none" stroke="#4f46e5" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v14H3z"/><path d="M3 9h18"/><path d="M8 21h8"/></g>
+<text x="122" y="209" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#1b1640" text-anchor="start">Browser app</text>
+<text x="122" y="230" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#4b4672" text-anchor="start">React 19 · live updates</text>
+<rect x="74" y="252" width="108" height="24" rx="12" fill="#4f46e5" fill-opacity=".08" stroke="#4f46e5" stroke-opacity=".28"/>
+<text x="128.0" y="268.3" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1b1640" text-anchor="middle">Live tracker</text>
+<rect x="190" y="252" width="108" height="24" rx="12" fill="#4f46e5" fill-opacity=".08" stroke="#4f46e5" stroke-opacity=".28"/>
+<text x="244.0" y="268.3" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1b1640" text-anchor="middle">Orbit view</text>
+<rect x="74" y="284" width="108" height="24" rx="12" fill="#4f46e5" fill-opacity=".08" stroke="#4f46e5" stroke-opacity=".28"/>
+<text x="128.0" y="300.3" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1b1640" text-anchor="middle">Standings</text>
+<rect x="190" y="284" width="108" height="24" rx="12" fill="#4f46e5" fill-opacity=".08" stroke="#4f46e5" stroke-opacity=".28"/>
+<text x="244.0" y="300.3" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1b1640" text-anchor="middle">Listen</text>
+<rect x="74" y="316" width="108" height="24" rx="12" fill="#4f46e5" fill-opacity=".08" stroke="#4f46e5" stroke-opacity=".28"/>
+<text x="128.0" y="332.3" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1b1640" text-anchor="middle">Themes</text>
+<rect x="190" y="316" width="108" height="24" rx="12" fill="#4f46e5" fill-opacity=".08" stroke="#4f46e5" stroke-opacity=".28"/>
+<text x="244.0" y="332.3" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1b1640" text-anchor="middle">Help</text>
+<rect x="58" y="374" width="256" height="118" rx="18" fill="#ffffff" stroke="#e4e0f7" stroke-opacity="1" stroke-width="1" filter="url(#lift)"/>
+<rect x="74" y="390" width="36" height="36" rx="10.8" fill="#db2777" fill-opacity="0.12"/>
+<g transform="translate(83.0 399.0) scale(0.75)" fill="none" stroke="#db2777" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></g>
+<text x="122" y="407" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#1b1640" text-anchor="start">What you bring</text>
+<text x="122" y="428.0" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#4b4672" text-anchor="start">a question, typed</text>
+<text x="122" y="446.5" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#8b87ad" text-anchor="start">PDF · docx · text files</text>
+<text x="122" y="465.0" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#8b87ad" text-anchor="start">or a voice note</text>
+<rect x="58" y="510" width="256" height="164" rx="18" fill="#ffffff" stroke="#e4e0f7" stroke-opacity="1" stroke-width="1" filter="url(#lift)"/>
+<rect x="74" y="526" width="36" height="36" rx="10.8" fill="#7c3aed" fill-opacity="0.12"/>
+<g transform="translate(83.0 535.0) scale(0.75)" fill="none" stroke="#7c3aed" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></g>
+<text x="122" y="543" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#1b1640" text-anchor="start">Command line</text>
+<text x="122" y="564.0" font-family="Cascadia Code, JetBrains Mono, Consolas, ui-monospace, monospace" font-size="12" font-weight="500" fill="#4b4672" text-anchor="start">quorum serve</text>
+<text x="122" y="582.5" font-family="Cascadia Code, JetBrains Mono, Consolas, ui-monospace, monospace" font-size="12" font-weight="500" fill="#8b87ad" text-anchor="start">quorum ask "…"</text>
+<text x="122" y="601.0" font-family="Cascadia Code, JetBrains Mono, Consolas, ui-monospace, monospace" font-size="12" font-weight="500" fill="#8b87ad" text-anchor="start">quorum check</text>
+<text x="122" y="619.5" font-family="Cascadia Code, JetBrains Mono, Consolas, ui-monospace, monospace" font-size="12" font-weight="500" fill="#8b87ad" text-anchor="start">quorum voice</text>
+<text x="122" y="638.0" font-family="Cascadia Code, JetBrains Mono, Consolas, ui-monospace, monospace" font-size="12" font-weight="500" fill="#8b87ad" text-anchor="start">quorum key</text>
+<rect x="374" y="176" width="732" height="64" rx="18" fill="#ffffff" stroke="#4f46e5" stroke-opacity="0.75" stroke-width="1.6" filter="url(#lift)"/>
+<rect x="390" y="190" width="36" height="36" rx="10.8" fill="#4f46e5" fill-opacity="1"/>
+<g transform="translate(399.0 199.0) scale(0.75)" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></g>
+<text x="438" y="205" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#1b1640" text-anchor="start">Front door</text>
+<text x="438" y="225" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#4b4672" text-anchor="start">Host check · X-Quorum header on writes · strict CSP · access key off loopback · no CORS</text>
+<rect x="374" y="258" width="228" height="136" rx="18" fill="#ffffff" stroke="#e4e0f7" stroke-opacity="1" stroke-width="1" filter="url(#lift)"/>
+<rect x="390" y="274" width="36" height="36" rx="10.8" fill="#4f46e5" fill-opacity="0.12"/>
+<g transform="translate(399.0 283.0) scale(0.75)" fill="none" stroke="#4f46e5" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v6H3z"/><path d="M3 14h18v6H3z"/><path d="M7 7h.01"/><path d="M7 17h.01"/></g>
+<text x="438" y="291" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#1b1640" text-anchor="start">API</text>
+<text x="438" y="312.0" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#4b4672" text-anchor="start">REST + live SSE</text>
+<text x="438" y="330.5" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#8b87ad" text-anchor="start">replays after reload</text>
+<text x="438" y="349.0" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#8b87ad" text-anchor="start">/speak · /transcribe</text>
+<rect x="620" y="258" width="228" height="136" rx="18" fill="#ffffff" stroke="#e4e0f7" stroke-opacity="1" stroke-width="1" filter="url(#lift)"/>
+<rect x="636" y="274" width="36" height="36" rx="10.8" fill="#4f46e5" fill-opacity="0.12"/>
+<g transform="translate(645.0 283.0) scale(0.75)" fill="none" stroke="#4f46e5" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20z"/><path d="M12 6v6l4 2"/></g>
+<text x="684" y="291" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#1b1640" text-anchor="start">Jobs</text>
+<text x="684" y="312.0" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#4b4672" text-anchor="start">turns in background</text>
+<text x="684" y="330.5" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#8b87ad" text-anchor="start">numbered event log</text>
+<text x="684" y="349.0" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#8b87ad" text-anchor="start">restart-safe</text>
+<rect x="866" y="258" width="240" height="136" rx="18" fill="#ffffff" stroke="#e4e0f7" stroke-opacity="1" stroke-width="1" filter="url(#lift)"/>
+<rect x="882" y="274" width="36" height="36" rx="10.8" fill="#4f46e5" fill-opacity="0.12"/>
+<g transform="translate(891.0 283.0) scale(0.75)" fill="none" stroke="#4f46e5" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></g>
+<text x="930" y="291" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#1b1640" text-anchor="start">Store</text>
+<text x="930" y="312.0" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#4b4672" text-anchor="start">SQLite: chats and turns</text>
+<text x="930" y="330.5" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#8b87ad" text-anchor="start">settings · attachments</text>
+<text x="930" y="349.0" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#8b87ad" text-anchor="start">keys.json, owner-only</text>
+<rect x="374" y="412" width="474" height="262" rx="20" fill="url(#engine)" stroke="#7c3aed" stroke-opacity=".55" stroke-width="1.6" filter="url(#glow)"/>
+<rect x="390" y="428" width="36" height="36" rx="10.8" fill="#7c3aed" fill-opacity="1"/>
+<g transform="translate(399.0 437.0) scale(0.75)" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></g>
+<text x="438" y="445" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#1b1640" text-anchor="start">Turn engine</text>
+<text x="438" y="465" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#4b4672" text-anchor="start">the orchestrator model runs each question</text>
+<circle cx="806" cy="452" r="22" fill="none" stroke="#7c3aed" stroke-opacity=".35" stroke-width="1.4"/>
+<path d="M806 452 L806.0 430.0" stroke="#7c3aed" stroke-opacity=".3"/>
+<circle cx="806.0" cy="430.0" r="4.5" fill="#e0703a" stroke="#ffffff" stroke-width="2"/>
+<path d="M806 452 L825.1 463.0" stroke="#7c3aed" stroke-opacity=".3"/>
+<circle cx="825.1" cy="463.0" r="4.5" fill="#10a37f" stroke="#ffffff" stroke-width="2"/>
+<path d="M806 452 L786.9 463.0" stroke="#7c3aed" stroke-opacity=".3"/>
+<circle cx="786.9" cy="463.0" r="4.5" fill="#3b7cf0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="806" cy="452" r="7" fill="#312e81"/>
+<rect x="392" y="490" width="100" height="86" rx="14" fill="#ffffff" stroke="#e4e0f7"/>
+<circle cx="410" cy="508" r="10" fill="url(#shine)"/>
+<text x="410" y="512" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">1</text>
+<text x="426" y="513" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#1b1640" text-anchor="start">Plan</text>
+<text x="404" y="540" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#4b4672" text-anchor="start">who to ask,</text>
+<text x="404" y="557" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#8b87ad" text-anchor="start">what to ask</text>
+<path d="M493 533 H503" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M499 529 l4 4 -4 4" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="504" y="490" width="100" height="86" rx="14" fill="#ffffff" stroke="#e4e0f7"/>
+<circle cx="522" cy="508" r="10" fill="url(#shine)"/>
+<text x="522" y="512" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">2</text>
+<text x="538" y="513" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#1b1640" text-anchor="start">Consult</text>
+<text x="516" y="540" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#4b4672" text-anchor="start">members work</text>
+<text x="516" y="557" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#8b87ad" text-anchor="start">in parallel</text>
+<path d="M605 533 H615" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M611 529 l4 4 -4 4" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="616" y="490" width="100" height="86" rx="14" fill="#ffffff" stroke="#e4e0f7"/>
+<circle cx="634" cy="508" r="10" fill="url(#shine)"/>
+<text x="634" y="512" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">3</text>
+<text x="650" y="513" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#1b1640" text-anchor="start">Review</text>
+<text x="628" y="540" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#4b4672" text-anchor="start">anonymous,</text>
+<text x="628" y="557" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#8b87ad" text-anchor="start">Borda scores</text>
+<path d="M717 533 H727" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+<path d="M723 529 l4 4 -4 4" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="728" y="490" width="100" height="86" rx="14" fill="#ffffff" stroke="#e4e0f7"/>
+<circle cx="746" cy="508" r="10" fill="url(#shine)"/>
+<text x="746" y="512" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">4</text>
+<text x="762" y="513" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#1b1640" text-anchor="start">Answer</text>
+<text x="740" y="540" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#4b4672" text-anchor="start">the best of it,</text>
+<text x="740" y="557" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#8b87ad" text-anchor="start">streamed</text>
+<path d="M666 578 C666 600 642 604 556 604 C470 604 442 600 442 580" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6" marker-end="url(#arrow-violet)" opacity="0.9"/>
+<rect x="435.6" y="592" width="240.8" height="21" rx="10.5" fill="#ffffff" stroke="#e4e0f7"/>
+<text x="556" y="606.6" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#7c3aed" text-anchor="middle">another round, if the plan needs one</text>
+<rect x="392" y="634" width="145" height="24" rx="12" fill="#7c3aed" fill-opacity=".08" stroke="#7c3aed" stroke-opacity=".28"/>
+<text x="464.68" y="650.3" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#1b1640" text-anchor="middle">inputs fenced as data</text>
+<rect x="545.36" y="634" width="121" height="24" rx="12" fill="#7c3aed" fill-opacity=".08" stroke="#7c3aed" stroke-opacity=".28"/>
+<text x="605.72" y="650.3" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#1b1640" text-anchor="middle">strict JSON plans</text>
+<rect x="674.08" y="634" width="152" height="24" rx="12" fill="#7c3aed" fill-opacity=".08" stroke="#7c3aed" stroke-opacity=".28"/>
+<text x="749.84" y="650.3" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#1b1640" text-anchor="middle">bad plan: ask everyone</text>
+<rect x="866" y="412" width="240" height="118" rx="18" fill="#ffffff" stroke="#db2777" stroke-opacity="0.75" stroke-width="1.6" filter="url(#lift)"/>
+<rect x="882" y="428" width="36" height="36" rx="10.8" fill="#db2777" fill-opacity="0.12"/>
+<g transform="translate(891.0 437.0) scale(0.75)" fill="none" stroke="#db2777" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/><path d="M18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/><path d="M8 17h4a4 4 0 0 0 4-4V9"/></g>
+<text x="930" y="445" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#1b1640" text-anchor="start">Router</text>
+<text x="930" y="466.0" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#4b4672" text-anchor="start">by model prefix</text>
+<text x="930" y="484.5" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#8b87ad" text-anchor="start">prices · refusal fallback</text>
+<text x="930" y="503.0" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#8b87ad" text-anchor="start">anthropic/ openai/ …</text>
+<rect x="866" y="546" width="240" height="60" rx="18" fill="#ffffff" stroke="#e4e0f7" stroke-opacity="1" stroke-width="1" filter="url(#lift)"/>
+<rect x="880" y="561.0" width="30" height="30" rx="9.0" fill="#4f46e5" fill-opacity="0.12"/>
+<g transform="translate(887.5 568.5) scale(0.625)" fill="none" stroke="#4f46e5" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></g>
+<text x="920" y="573.0" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1b1640" text-anchor="start">Documents</text>
+<text x="920" y="590.0" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#8b87ad" text-anchor="start">PDF · docx · text, 5 × 10 MB</text>
+<rect x="866" y="614" width="240" height="60" rx="18" fill="#ffffff" stroke="#e4e0f7" stroke-opacity="1" stroke-width="1" filter="url(#lift)"/>
+<rect x="880" y="629.0" width="30" height="30" rx="9.0" fill="#4f46e5" fill-opacity="0.12"/>
+<g transform="translate(887.5 636.5) scale(0.625)" fill="none" stroke="#4f46e5" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></g>
+<text x="920" y="641.0" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#1b1640" text-anchor="start">Voice</text>
+<text x="920" y="658.0" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="500" fill="#8b87ad" text-anchor="start">Kokoro speaks, on-device</text>
+<rect x="1166" y="176" width="216" height="86" rx="18" fill="#ffffff" stroke="#e4e0f7" stroke-opacity="1" stroke-width="1" filter="url(#lift)"/>
+<rect x="1182" y="192" width="36" height="36" rx="10.8" fill="#e0703a" fill-opacity="1"/>
+<g transform="translate(1191.0 201.0) scale(0.75)" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/></g>
+<text x="1230" y="209" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#1b1640" text-anchor="start">Claude</text>
+<text x="1230" y="230.0" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#4b4672" text-anchor="start">Anthropic SDK</text>
+<text x="1230" y="248.5" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#8b87ad" text-anchor="start">thinking · fallback</text>
+<text x="1368" y="206" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#8b87ad" text-anchor="end" letter-spacing="1.2">CLOUD</text>
+<rect x="1166" y="276" width="216" height="86" rx="18" fill="#ffffff" stroke="#e4e0f7" stroke-opacity="1" stroke-width="1" filter="url(#lift)"/>
+<rect x="1182" y="292" width="36" height="36" rx="10.8" fill="#10a37f" fill-opacity="1"/>
+<g transform="translate(1191.0 301.0) scale(0.75)" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/></g>
+<text x="1230" y="309" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#1b1640" text-anchor="start">GPT</text>
+<text x="1230" y="330.0" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#4b4672" text-anchor="start">OpenAI</text>
+<text x="1230" y="348.5" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#8b87ad" text-anchor="start">chat · Whisper voice</text>
+<text x="1368" y="306" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#8b87ad" text-anchor="end" letter-spacing="1.2">CLOUD</text>
+<rect x="1166" y="376" width="216" height="86" rx="18" fill="#ffffff" stroke="#e4e0f7" stroke-opacity="1" stroke-width="1" filter="url(#lift)"/>
+<rect x="1182" y="392" width="36" height="36" rx="10.8" fill="#3b7cf0" fill-opacity="1"/>
+<g transform="translate(1191.0 401.0) scale(0.75)" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/></g>
+<text x="1230" y="409" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#1b1640" text-anchor="start">Gemini</text>
+<text x="1230" y="430.0" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#4b4672" text-anchor="start">Google AI Studio</text>
+<text x="1230" y="448.5" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#8b87ad" text-anchor="start">free tier available</text>
+<text x="1368" y="406" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#8b87ad" text-anchor="end" letter-spacing="1.2">CLOUD</text>
+<rect x="1166" y="476" width="216" height="86" rx="18" fill="#ffffff" stroke="#e4e0f7" stroke-opacity="1" stroke-width="1" filter="url(#lift)"/>
+<rect x="1182" y="492" width="36" height="36" rx="10.8" fill="#1b1640" fill-opacity="1"/>
+<g transform="translate(1191.0 501.0) scale(0.75)" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h12v12H6z"/><path d="M9 2v4"/><path d="M15 2v4"/><path d="M9 18v4"/><path d="M15 18v4"/><path d="M2 9h4"/><path d="M2 15h4"/><path d="M18 9h4"/><path d="M18 15h4"/></g>
+<text x="1230" y="509" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#1b1640" text-anchor="start">Ollama</text>
+<text x="1230" y="530.0" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#4b4672" text-anchor="start">on this computer</text>
+<text x="1230" y="548.5" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#8b87ad" text-anchor="start">DeepSeek · Llama…</text>
+<text x="1368" y="506" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#8b87ad" text-anchor="end" letter-spacing="1.2">LOCAL</text>
+<rect x="1166" y="576" width="216" height="86" rx="18" fill="#ffffff" stroke="#e4e0f7" stroke-opacity="1" stroke-width="1" filter="url(#lift)"/>
+<rect x="1182" y="592" width="36" height="36" rx="10.8" fill="#7c3aed" fill-opacity="1"/>
+<g transform="translate(1191.0 601.0) scale(0.75)" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a6 6 0 0 1-12 0V8z"/></g>
+<text x="1230" y="609" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#1b1640" text-anchor="start">Your server</text>
+<text x="1230" y="630.0" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#4b4672" text-anchor="start">OpenAI-compatible</text>
+<text x="1230" y="648.5" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#8b87ad" text-anchor="start">LM Studio · vLLM</text>
+<text x="1368" y="606" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#8b87ad" text-anchor="end" letter-spacing="1.2">LOCAL</text>
+<path d="M314 208 H374" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-indigo)" opacity="0.9"/>
+<rect x="327.6" y="182" width="32.9" height="21" rx="10.5" fill="#ffffff" stroke="#e4e0f7"/>
+<text x="344" y="196.6" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#4b4672" text-anchor="middle">ask</text>
+<path d="M374 330 H314" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6" marker-end="url(#arrow-indigo)" opacity="0.9"/>
+<rect x="324.4" y="304" width="39.2" height="21" rx="10.5" fill="#ffffff" stroke="#e4e0f7"/>
+<text x="344" y="318.6" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#4b4672" text-anchor="middle">live</text>
+<path d="M186 374 V358" fill="none" stroke="#db2777" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-pink)" opacity="0.9"/>
+<path d="M314 610 H374" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-violet)" opacity="0.9"/>
+<rect x="305.5" y="584" width="77.0" height="21" rx="10.5" fill="#ffffff" stroke="#e4e0f7"/>
+<text x="344" y="598.6" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#7c3aed" text-anchor="middle">in-process</text>
+<path d="M488 240 V258" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-indigo)" opacity="0.9"/>
+<path d="M602 326 H620" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-indigo)" opacity="0.9"/>
+<path d="M848 326 H866" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-indigo)" opacity="0.9"/>
+<path d="M734 394 V412" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-indigo)" opacity="0.9"/>
+<path d="M848 470 H866" fill="none" stroke="#db2777" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-pink)" opacity="0.9"/>
+<path d="M866 576 H848" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-indigo)" opacity="0.9"/>
+<path d="M848 644 H866" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-indigo)" opacity="0.9"/>
+<path d="M1106 471 C1136 471 1136 219 1166 219" fill="none" stroke="#db2777" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-pink)" opacity="0.9"/>
+<path d="M1106 471 C1136 471 1136 319 1166 319" fill="none" stroke="#db2777" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-pink)" opacity="0.9"/>
+<path d="M1106 471 C1136 471 1136 419 1166 419" fill="none" stroke="#db2777" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-pink)" opacity="0.9"/>
+<path d="M1106 471 C1136 471 1136 519 1166 519" fill="none" stroke="#db2777" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-pink)" opacity="0.9"/>
+<path d="M1106 471 C1136 471 1136 619 1166 619" fill="none" stroke="#db2777" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow-pink)" opacity="0.9"/>
+<rect x="40" y="712" width="440" height="96" rx="18" fill="#ffffff" stroke="#e4e0f7" stroke-opacity="1" stroke-width="1" filter="url(#lift)"/>
+<rect x="58" y="742" width="36" height="36" rx="10.8" fill="#4f46e5" fill-opacity="1"/>
+<g transform="translate(67.0 751.0) scale(0.75)" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></g>
+<text x="110" y="748" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#1b1640" text-anchor="start">Stays on your machine</text>
+<text x="110" y="770" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#4b4672" text-anchor="start">conversations, documents, settings</text>
+<text x="110" y="788" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#4b4672" text-anchor="start">your keys (an owner-only file), the voice model</text>
+<rect x="500" y="712" width="440" height="96" rx="18" fill="#ffffff" stroke="#e4e0f7" stroke-opacity="1" stroke-width="1" filter="url(#lift)"/>
+<rect x="518" y="742" width="36" height="36" rx="10.8" fill="#db2777" fill-opacity="1"/>
+<g transform="translate(527.0 751.0) scale(0.75)" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></g>
+<text x="570" y="748" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#1b1640" text-anchor="start">Goes to a provider</text>
+<text x="570" y="770" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#4b4672" text-anchor="start">only what that member is asked to do,</text>
+<text x="570" y="788" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#4b4672" text-anchor="start">sent straight to it with your own key</text>
+<rect x="960" y="712" width="440" height="96" rx="18" fill="#ffffff" stroke="#e4e0f7" stroke-opacity="1" stroke-width="1" filter="url(#lift)"/>
+<rect x="978" y="742" width="36" height="36" rx="10.8" fill="#7c3aed" fill-opacity="1"/>
+<g transform="translate(987.0 751.0) scale(0.75)" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11h14v10H5z"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></g>
+<text x="1030" y="748" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#1b1640" text-anchor="start">Never</text>
+<text x="1030" y="770" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#4b4672" text-anchor="start">no telemetry, no account with us,</text>
+<text x="1030" y="788" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#4b4672" text-anchor="start">no OpenRouter or proxy in between</text>
+<path d="M48 846 H84" stroke="#4f46e5" stroke-width="2.4" marker-end="url(#arrow-indigo)"/>
+<text x="94" y="850.5" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#4b4672" text-anchor="start">requests and data</text>
+<path d="M232 846 H268" stroke="#db2777" stroke-width="2.4" marker-end="url(#arrow-pink)"/>
+<text x="278" y="850.5" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#4b4672" text-anchor="start">model calls</text>
+<path d="M378 846 H414" stroke="#4f46e5" stroke-width="2" stroke-dasharray="5 6"/>
+<text x="424" y="850.5" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#4b4672" text-anchor="start">streamed back</text>
+<circle cx="700" cy="846" r="4" fill="url(#shine)"/>
+<text x="712" y="850.5" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1b1640" text-anchor="start">Python · FastAPI · SQLite</text>
+<circle cx="960" cy="846" r="4" fill="url(#shine)"/>
+<text x="972" y="850.5" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1b1640" text-anchor="start">React 19 · Vite</text>
+<circle cx="1190" cy="846" r="4" fill="url(#shine)"/>
+<text x="1202" y="850.5" font-family="Segoe UI, Inter, system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1b1640" text-anchor="start">MIT licensed</text>
+</svg>
